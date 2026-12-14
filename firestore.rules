@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Tem sessão iniciada (conta Google ou convidado).
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Conta Google com o email verificado e na lista de editores.
+    // Os convidados (sessão anónima) não têm email, por isso nunca passam aqui.
+    // A mesma lista está em public/auth.js (só para a interface): se mudar aqui, mudar lá.
+    function isEditor() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['mr.joaomaia@gmail.com', 'carolinaatpeixinho@gmail.com'];
+    }
+
+    // Convidados e mesas / fornecedores e tarefas: lê quem tiver sessão; só os editores escrevem.
+    // Sem listagem e sem apagar.
+    match /casamento/{id} {
+      allow get: if signedIn();
+      allow create, update: if isEditor();
+    }
+    match /fornecedores/{id} {
+      allow get: if signedIn();
+      allow create, update: if isEditor();
+    }
+
+    // Tudo o resto (incluindo o antigo documento-chave /admin) fica fechado.
+  }
+}

@@ -1,8 +1,5 @@
-# chave de escrita do Firestore: nunca publicar (o repositório é público)
+# antigo caminho secreto de edição (já não é usado; as regras dependem da conta Google). Não publicar.
 admin.config.json
-firestore.rules
-public/convidados/editor.html
-public/fornecedores/editor.html
 .firebase/
 
 # lixo local

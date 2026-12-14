@@ -45,12 +45,25 @@
         "source": "/editor/",
         "destination": "/",
         "type": 301
+      },
+      {
+        "source": "/convidados/editor",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/fornecedores/editor",
+        "destination": "/",
+        "type": 301
       }
     ]
   },
   "emulators": {
     "firestore": {
       "port": 8081
+    },
+    "auth": {
+      "port": 9099
     },
     "ui": {
       "enabled": false

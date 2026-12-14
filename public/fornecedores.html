@@ -91,6 +91,9 @@
   a.stat { color: var(--ink); }
   a.stat:hover { border-color: var(--accent); color: var(--accent-deep); }
   .stat.mode { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-deep); background: var(--gold-soft); border-color: rgba(195, 160, 74, .45); }
+  .stat.account { cursor: pointer; font: 600 12px var(--sans); color: var(--muted); }
+  .stat.account:hover { border-color: var(--danger); color: var(--danger); }
+  @media (max-width: 640px) { .stat.account .tx { display: none; } .stat.account { padding: 6px 9px; } }
   .stat.share { cursor: pointer; font: 600 12px var(--sans); color: var(--accent-deep); }
   .stat.share:hover { border-color: var(--accent); background: var(--accent-soft); }
   @media (max-width: 640px) { .stat.share .tx { display: none; } .stat.share { padding: 6px 9px; } }
@@ -305,6 +308,7 @@
     <span class="stat mode" id="mode"></span>
     <span class="stat sync" id="sync" title="Estado da sincronização"></span>
     <button type="button" class="stat share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
+    <button type="button" class="stat account" id="account" hidden title="Terminar sessão" aria-label="Terminar sessão"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span class="tx">Sair</span></button>
   </div>
 </header>
 <main>
@@ -357,9 +361,8 @@
   </form>
 </dialog>
 
-<script>window.ADMIN = null;</script>
 <script>
-// Partilha o link de leitura (/ver), nunca o do editor. O botão só existe com a chave de edição.
+// Partilha o link de leitura (/ver), nunca o do editor. O botão só existe para quem pode editar.
 async function shareView(btn) {
   const url = location.origin + '/ver', label = btn.querySelector('.tx'), old = label && label.textContent;
   try {
@@ -371,22 +374,27 @@ async function shareView(btn) {
   } catch { prompt('Link de leitura (só para consultar):', url); }
 }
 </script>
-<script>if (window.ADMIN) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }</script>
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { initializeFirestore, persistentLocalCache, doc, onSnapshot, getDocFromServer, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, doc, onSnapshot, getDocFromServer, setDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { app, currentUser, isEditor } from '/auth.js';
 
-const firebaseConfig = {
-  apiKey: 'AIzaSyAxo0aLpfqn1OB1IN24Xs7Vh8KYg6RMURc',
-  authDomain: 'casamento-mesas-b2w5aw.firebaseapp.com',
-  projectId: 'casamento-mesas-b2w5aw',
-  appId: '1:828050989204:web:62f59f8822659d1dd31481',
-};
+/* Só se entra com sessão iniciada (conta Google ou convidado). Sem sessão, ou fora da app, volta à porta de entrada.
+   Só edita quem tem conta Google autorizada; os convidados (e o endereço /ver) veem tudo mas não alteram nada. */
+const user = await currentUser();
+if (!user || self === top) { (self === top ? location : top.location).replace('/'); await new Promise(() => {}); }
+const viewOnly = (() => { try { return top.location.pathname === '/ver'; } catch { return false; } })();
+const CAN_EDIT = isEditor(user) && !viewOnly; // pode escrever na base de dados
+const EDIT = CAN_EDIT;
+if (CAN_EDIT) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }
+{
+  const b = document.getElementById('account');
+  b.hidden = false;
+  b.title = user.isAnonymous ? 'Sair do modo convidado' : `Terminar sessão (${user.email})`;
+  b.onclick = () => { if (confirm(user.isAnonymous ? 'Sair do modo convidado?' : `Terminar a sessão de ${user.email}?`)) top.postMessage({ casamento: 'signout' }, location.origin); };
+}
+
 const DOC_PATH = ['fornecedores', '4910e2a1bb44f8f811ad49943b73d355'];
 const KEY = 'casamento-fornecedores-v1';
-// a página de edição injecta { path } com o documento-chave; a normal fica sem ele e só consegue ler
-const ADMIN = window.ADMIN;
-const EDIT = !!ADMIN;
 document.body.classList.toggle('view', !EDIT);
 document.getElementById('mode').textContent = EDIT ? 'Edição' : 'Só leitura';
 
@@ -411,9 +419,9 @@ function save() {
 /* ---------- sincronização (Firestore) ----------
    Mesmo esquema da página das mesas: só se escreve com o token (`tok`) igual ao `next` do documento-chave,
    que só a página de edição conhece e que roda a cada escrita. */
-const db = initializeFirestore(initializeApp(firebaseConfig), { localCache: persistentLocalCache() });
+const db = initializeFirestore(app, { localCache: persistentLocalCache() });
 const ref = doc(db, ...DOC_PATH);
-const sync = { timer: null, pending: 0, retries: 0 };
+const sync = { timer: null, pending: 0 };
 
 function setStatus(s, detail) {
   const b = document.getElementById('sync');
@@ -424,16 +432,6 @@ function setStatus(s, detail) {
   b.classList.toggle('err', s === 'err' || s === 'off');
 }
 
-const refAdmin = EDIT ? doc(db, ...ADMIN.path.split('/')) : null;
-let adminNext = null;
-const rnd = () => crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
-if (EDIT) {
-  onSnapshot(refAdmin, (snap) => {
-    if (snap.exists()) adminNext = snap.data().next;
-    else setDoc(refAdmin, { next: rnd() }).catch((e) => setStatus('err', e.code || e.message));
-  }, (e) => setStatus('err', e.code || e.message));
-}
-
 function schedulePush() {
   clearTimeout(sync.timer);
   setStatus('saving');
@@ -442,20 +440,13 @@ function schedulePush() {
 
 async function push() {
   if (!EDIT) return;
-  if (adminNext === null) { sync.timer = setTimeout(push, 300); return; } // ainda a ler o documento-chave
   sync.timer = null;
   sync.pending++;
   try {
-    const batch = writeBatch(db);
-    batch.set(refAdmin, { next: rnd() });
-    batch.set(ref, { ...JSON.parse(JSON.stringify(state)), tok: adminNext });
-    await batch.commit();
-    sync.retries = 0;
+    await setDoc(ref, JSON.parse(JSON.stringify(state))); // as regras do Firestore só aceitam escritas dos editores autorizados
     if (--sync.pending === 0) setStatus('ok');
   } catch (e) {
     sync.pending--;
-    // duas pessoas a editar ao mesmo tempo: o token mudou entretanto, volta a tentar com o novo
-    if (e.code === 'permission-denied' && sync.retries++ < 4) { sync.timer = setTimeout(push, 700); return; }
     setStatus('err', e.code || e.message);
   }
 }
