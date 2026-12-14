@@ -213,6 +213,9 @@ function gate() {
 }
 
 let user = await currentUser();
+// Um editor com sessão iniciada nunca fica preso à vista de leitura: /ver leva-o para a app em modo de edição.
+// (/ver?preview mantém a vista de leitura, para ele ver o que os convidados veem.)
+if (GUEST && isEditor(user) && !location.search.includes('preview')) { location.replace('/'); await new Promise(() => {}); }
 if (!user && GUEST) { try { user = (await signInGuest()).user; } catch (e) { /* a porta mostra o erro */ } }
 if (!user) user = await gate();
 $('gate').hidden = true;
@@ -224,9 +227,10 @@ $('nav').innerHTML = TABS.map(t =>
   `<button type="button" data-id="${t.id}">${svg(t.icon)}<span>${t.label}<small>${t.sub}</small></span></button>`).join('');
 
 const who = user.isAnonymous ? 'Convidado' : esc(user.email || user.displayName || 'Conta Google');
+const previewing = GUEST && isEditor(user); // editor a ver o que os convidados veem
 $('mode').innerHTML = EDIT
-  ? `<b>Modo editor</b><span class="who">${who}</span><span>As alterações guardam-se sozinhas.</span><a href="/ver" target="_blank" rel="noopener">Abrir vista de leitura</a>`
-  : `<b>Só leitura</b><span class="who">${GUEST ? 'Convidado' : who}</span><span>${user.isAnonymous || GUEST ? 'Para consultar. Não é possível alterar nada aqui.' : 'Esta conta não tem permissão para editar.'}</span>`;
+  ? `<b>Modo editor</b><span class="who">${who}</span><span>As alterações guardam-se sozinhas.</span><a href="/ver?preview" target="_blank" rel="noopener">Abrir vista de leitura</a>`
+  : `<b>${previewing ? 'Pré-visualização' : 'Só leitura'}</b><span class="who">${previewing ? who : GUEST ? 'Convidado' : who}</span><span>${previewing ? 'É o que os convidados veem. Para editar, <a href="/">volte à app</a>.' : user.isAnonymous || GUEST ? 'Para consultar. Não é possível alterar nada aqui.' : 'Esta conta não tem permissão para editar.'}</span>`;
 {
   const out = document.createElement('button');
   out.type = 'button'; out.className = 'out';
