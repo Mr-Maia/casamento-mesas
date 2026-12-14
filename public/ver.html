@@ -128,6 +128,8 @@
     .mode .who { word-break: break-all; }
     .mode button.out { align-self: flex-start; padding: 5px 12px; border-radius: 999px; font: 600 12px var(--sans); cursor: pointer; color: var(--muted); background: var(--card); border: 1px solid var(--line); }
     .mode button.out:hover { color: #b8325a; border-color: #b8325a; }
+    .mode button.out.in { color: #fff; background: var(--accent); border-color: var(--accent-deep); }
+    .mode button.out.in:hover { color: #fff; background: var(--accent-deep); border-color: var(--accent-deep); }
   }
 </style>
 </head>
@@ -184,12 +186,12 @@ const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 /* ---------- sessão ---------- */
 async function signOutAndReload() {
   try { await logOut(); } catch {}
-  location.reload();
+  location.href = '/'; // a porta de entrada (também a partir de /ver)
 }
 // as páginas pedem para sair / atualizar
 addEventListener('message', (e) => {
   if (e.origin !== location.origin) return;
-  if (e.data?.casamento === 'signout') signOutAndReload();
+  if (e.data?.casamento === 'signout' || e.data?.casamento === 'signin') signOutAndReload();
   if (e.data?.casamento === 'refresh') {
     try { sessionStorage.setItem('casamento-aba', current); } catch {}
     location.reload();
@@ -225,9 +227,11 @@ const who = user.isAnonymous ? 'Convidado' : esc(user.email || user.displayName 
 $('mode').innerHTML = EDIT
   ? `<b>Modo editor</b><span class="who">${who}</span><span>As alterações guardam-se sozinhas.</span><a href="/ver" target="_blank" rel="noopener">Abrir vista de leitura</a>`
   : `<b>Só leitura</b><span class="who">${GUEST ? 'Convidado' : who}</span><span>${user.isAnonymous || GUEST ? 'Para consultar. Não é possível alterar nada aqui.' : 'Esta conta não tem permissão para editar.'}</span>`;
-if (!GUEST) {
+{
   const out = document.createElement('button');
-  out.type = 'button'; out.className = 'out'; out.textContent = 'Sair';
+  out.type = 'button'; out.className = 'out';
+  out.textContent = user.isAnonymous ? 'Entrar com Google' : 'Sair';
+  if (user.isAnonymous) out.classList.add('in');
   out.onclick = signOutAndReload;
   $('mode').append(out);
 }
