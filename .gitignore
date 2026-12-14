@@ -1,7 +1,8 @@
-# segredos do /admin: nunca publicar (o repositório é público)
+# chave de escrita do Firestore: nunca publicar (o repositório é público)
 admin.config.json
 firestore.rules
-public/admin.html
+public/convidados/editor.html
+public/fornecedores/editor.html
 .firebase/
 
 # lixo local

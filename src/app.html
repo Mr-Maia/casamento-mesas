@@ -34,7 +34,8 @@
     --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     color: var(--ink);
@@ -155,6 +156,8 @@
   .roomwrap { position: relative; flex: 1; min-height: 0; display: flex; }
   .roomwrap .roomscroll { flex: 1; min-width: 0; touch-action: pan-x pan-y; }
   .addtable { position: absolute; right: 20px; bottom: 20px; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .addtable { pointer-events: none; }
+  .addtable .pop, .addtable .fabrow > * { pointer-events: auto; }
   .fabrow { display: flex; align-items: center; gap: 10px; }
   /* barra da mesa selecionada: só em ecrãs tácteis, onde não há teclado para os atalhos */
   .tablebar { display: none; }
@@ -188,6 +191,11 @@
   .app { transition: grid-template-columns .3s ease, gap .3s ease; }
   .app.collapsed { grid-template-columns: minmax(0, 1fr) 0px; gap: 0; }
   .app.collapsed .side { visibility: hidden; overflow: hidden; min-width: 0; padding: 0; }
+  .stat.share { cursor: pointer; font: 600 12px var(--sans); color: var(--accent-deep); }
+  .stat.share:hover { border-color: var(--accent); background: var(--accent-soft); }
+  @media (max-width: 640px) { .stat.share .tx { display: none; } .stat.share { padding: 6px 9px; } }
+  .stat.mode[role=button] { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 5px; }
+  .stat.mode.locked { color: #b4443e; background: #fde4e1; border-color: #f2b8b2; }
   .stat.mode { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-deep); background: var(--gold-soft); border-color: rgba(195, 160, 74, .45); }
   body.view .edit-only { display: none !important; }
   body.view .rt { cursor: pointer; }
@@ -224,6 +232,9 @@
     box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 10px 24px -8px rgba(168, 134, 47, .75);
     transition: transform .12s, filter .15s;
   }
+  .roomtab {
+    display: none; position: fixed; right: 14px; bottom: 16px; z-index: 20; transition: transform .3s, opacity .2s;
+  }
   .fab:hover { filter: brightness(1.05); transform: translateY(-1px); }
   .fab svg { transition: transform .2s; }
   .fab[aria-expanded=true] svg { transform: rotate(45deg); }
@@ -248,8 +259,11 @@
       radial-gradient(800px 500px at 50% 0%, rgba(255, 255, 255, .9), transparent 70%);
     background-size: 26px 26px, 100% 100%;
   }
-  .rt { position: absolute; cursor: grab; touch-action: none; user-select: none; transition: filter .2s; }
+  .rt { position: absolute; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; transition: filter .2s; }
   .rt:hover .tbody { box-shadow: 0 0 0 5px #fff, 0 0 0 6px rgba(195, 160, 74, .55), 0 14px 30px -10px rgba(74, 52, 40, .35); }
+  @media (pointer: coarse) { .rt { touch-action: pan-x pan-y; } }
+  .rt.lifted { filter: drop-shadow(0 10px 14px rgba(74, 52, 40, .25)); }
+  .rt.lifted .tbody { transform: scale(1.04); }
   .rt.dragging { cursor: grabbing; z-index: 5; filter: drop-shadow(0 14px 18px rgba(74, 52, 40, .22)); }
   .rt.swap-target .tbody { box-shadow: 0 0 0 5px #fff, 0 0 0 8px var(--gold-deep), 0 14px 30px -10px rgba(74, 52, 40, .35); }
   .rt.sel { z-index: 4; }
@@ -323,8 +337,6 @@
     box-shadow: 0 0 0 3px var(--bg-c, #eee);
   }
   .gname { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; font-weight: 500; }
-  [data-editname] { cursor: text; border-radius: 6px; }
-  [data-editname]:hover { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
   .gbox { display: flex; flex-direction: column; gap: 5px; width: 100%; }
   .gedit { width: 100%; font-weight: 500; padding: 4px 9px; border-radius: 8px; }
   .gedit[data-f=group] { font-weight: 400; font-size: 13px; }
@@ -350,7 +362,21 @@
     background: var(--bg-c, #fff); border: 1.5px solid var(--bd, var(--accent)); box-shadow: var(--shadow-lg);
     transform: translate(-50%, -130%) scale(1.04);
   }
-  .sugg { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  dialog#guestDlg {
+    border: 0; padding: 0; border-radius: 20px; background: var(--card); color: var(--ink);
+    width: min(420px, calc(100vw - 24px)); max-height: 92dvh; overflow: auto; box-shadow: var(--shadow-lg);
+  }
+  dialog#guestDlg[open] { animation: rise .18s ease-out; }
+  dialog#guestDlg::backdrop { background: rgba(47, 37, 40, .45); backdrop-filter: blur(2px); }
+  #guestEditForm { display: grid; gap: 14px; padding: 20px 20px 18px; }
+  #guestEditForm h4 { margin: 0; font: 600 22px/1.1 var(--serif); }
+  #guestEditForm input { width: 100%; }
+  #guestEditForm .sugg { margin-top: 2px; }
+  #guestEditForm .sugg.tbl:not(:empty)::before { content: 'Mesas:'; }
+  #guestEditForm .err { margin: 0; min-height: 0; }
+  .gdactions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 2px; }
+  .gdactions button { min-height: 44px; min-width: 104px; }
+  .sugg {  flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .sugg:not(:empty)::before { content: 'Grupos existentes:'; font-size: 11.5px; color: var(--muted); margin-right: 2px; }
   .gchip { font: inherit; font-size: 12px; cursor: pointer; padding: 3px 11px; border-radius: 999px; border: 1px solid var(--bd, #aaa); background: var(--bg-c, #eee); color: var(--ink); transition: transform .12s; }
   .gchip:hover { transform: translateY(-1px); }
@@ -367,13 +393,48 @@
   }
 
   @media (max-width: 900px) {
-    body { height: auto; display: block; overflow-x: hidden; background-attachment: scroll; }
-    header { padding: 12px 16px; }
-    .app { display: block; padding: 12px; }
-    .stats { flex-basis: 100%; order: 3; }
-    .stage { height: 70vh; margin-bottom: 14px; }
-    .side { overflow: visible; }
-    .app.collapsed .side { display: none; }
+    /* o ecrã é todo da lista: o cartão dos convidados ocupa o espaço que sobra, seja qual for a altura */
+    body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background-attachment: scroll; }
+    header { padding: 12px 16px; flex: none; }
+    .app { display: flex; flex-direction: column; padding: 12px; }
+    /* cabeçalho compacto: linha 1 = modo, sincronização e partilha; linha 2 = números */
+    header { padding: 8px 12px; }
+    .top { gap: 6px 8px; }
+    .embedded .brand { display: none; } /* a barra de separadores já diz em que página estamos */
+    .brand .mono { width: 34px; height: 34px; }
+    h1 { font-size: 21px; }
+    .brand p { display: none; }
+    .stats { flex-basis: 100%; order: 3; flex-wrap: nowrap; gap: 6px; }
+    .stat { padding: 3px 10px; font-size: 11.5px; border-radius: 12px; }
+    .stat b { font-size: 15px; }
+    .stat.progress { flex: 1; min-width: 0; flex-direction: row; align-items: center; gap: 8px; }
+    .stat.progress .row1 { order: 2; }
+    .stat.progress .row1 > span { display: none; }
+    .stat.progress .bar { flex: 1; }
+    .sync:not(.err) .t { display: none; }
+    .sync:not(.err) { padding: 3px 9px; }
+    .stat.share { margin-left: auto; }
+    /* botões da sala numa só linha, que cabe no ecrã */
+    .addtable { left: 10px; right: 10px; bottom: 10px; align-items: stretch; }
+    .fabrow { justify-content: space-between; gap: 6px; }
+    .zoomctl button { height: 36px; min-width: 36px; padding: 0 8px; }
+    .zoomctl #zoomVal { min-width: 46px; }
+    .toggle { padding: 8px 12px 8px 9px; gap: 7px; font-size: 12.5px; }
+    .addtable .fab { width: 46px; height: 46px; padding: 0; justify-content: center; flex: none; }
+    .addtable .fab .tx { display: none; }
+    /* telemóvel: a lista de convidados é a página; a sala fica escondida à direita e desliza para o ecrã */
+    .stage {
+      position: fixed; inset: 0; z-index: 30; height: auto; margin: 0; padding: 0; background: var(--bg);
+      transform: translateX(104%); visibility: hidden;
+      transition: transform .4s cubic-bezier(.22, .9, .24, 1), visibility 0s .4s;
+    }
+    body.room-open .stage { transform: none; visibility: visible; box-shadow: -20px 0 44px rgba(74, 52, 40, .22); transition-delay: 0s; }
+    .roomtab { display: inline-flex; }
+    body.room-open .roomtab { opacity: 0; pointer-events: none; transform: translateX(30px); }
+    .side { flex: 1; min-height: 0; overflow-y: auto; padding: 0; }
+    .listcard { flex: 1 0 300px; min-height: 300px; }
+    #guestList { padding-bottom: 64px; } /* o último convidado fica acima do botão «Ver a sala» */
+    .app.collapsed .side { visibility: visible; overflow-y: auto; }
     ul.list li button.icon { opacity: 1; }
   }
   @media print {
@@ -383,7 +444,11 @@
     .roomscroll { overflow: visible; box-shadow: none; }
     #room { zoom: 1 !important; }
   }
+  /* dentro da app (iframe) a navegação é da app, não da página */
+  .embedded .nav, .embedded .foot, .embedded body > nav { display: none !important; }
 </style>
+<script>if (self !== top) document.documentElement.classList.add('embedded');</script>
+<script src="/pull-refresh.js" defer></script>
 </head>
 <body>
 <header>
@@ -398,9 +463,10 @@
       </div>
     </div>
     <div class="stats" id="stats"></div>
-    <a class="stat" href="countdown" style="text-decoration:none;color:inherit" title="Contagem decrescente para o casamento">Contagem decrescente &rarr;</a>
+    <a class="stat nav" href="/countdown" style="text-decoration:none;color:inherit" title="Contagem decrescente para o casamento">Contagem decrescente &rarr;</a>
     <span class="stat mode" id="mode"></span>
     <span class="stat sync" id="sync" title="Estado da sincronização"></span>
+    <button type="button" class="stat share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
   </div>
 </header>
 
@@ -453,7 +519,7 @@
           </button>
           <button type="button" class="fab edit-only" id="fab" aria-expanded="false" aria-controls="tablePop">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            Adicionar mesa
+            <span class="tx">Adicionar mesa</span>
           </button>
         </div>
       </div>
@@ -502,8 +568,47 @@
 
   </aside>
 </main>
+<dialog id="guestDlg" aria-labelledby="gdTitle">
+  <form id="guestEditForm" novalidate autocomplete="off">
+    <h4 id="gdTitle">Editar convidado</h4>
+    <label>Nome
+      <input name="name" maxlength="60" autocomplete="off" placeholder="Nome do convidado">
+    </label>
+    <label>De quem é
+      <input name="group" maxlength="60" autocomplete="off" placeholder="Ex.: Noiva, Noivo, Família…">
+      <div class="sugg" data-sugg></div>
+    </label>
+    <label>Mesa
+      <input name="table" maxlength="60" autocomplete="off" placeholder="Sem mesa">
+      <div class="sugg tbl" id="gdTables"></div>
+    </label>
+    <p class="err" id="gdErr" role="alert"></p>
+    <div class="gdactions">
+      <button type="button" class="btn ghost" id="gdCancel">Cancelar</button>
+      <button type="submit" class="btn">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<button type="button" class="fab roomtab" id="roomTab" aria-controls="room" aria-expanded="false">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="3" r="1.4"/><circle cx="12" cy="21" r="1.4"/><circle cx="3" cy="12" r="1.4"/><circle cx="21" cy="12" r="1.4"/></svg>
+  Ver a sala
+</button>
 
 <script>window.ADMIN = /*__ADMIN__*/null;</script>
+<script>
+// Partilha o link de leitura (/ver), nunca o do editor. O botão só existe com a chave de edição.
+async function shareView(btn) {
+  const url = location.origin + '/ver', label = btn.querySelector('.tx'), old = label && label.textContent;
+  try {
+    if (navigator.share) { await navigator.share({ title: 'O nosso Casamento', text: 'O nosso casamento (só para consultar)', url }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  try {
+    await navigator.clipboard.writeText(url);
+    if (label) { label.textContent = 'Link copiado'; setTimeout(() => { label.textContent = old; }, 2000); }
+  } catch { prompt('Link de leitura (só para consultar):', url); }
+}
+</script>
+<script>if (window.ADMIN) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -518,9 +623,33 @@ const DOC_PATH = ['casamento', 'k987sl0x99e39fh5rjpza60pnnacb2rk'];
 const KEY = 'casamento-convidados-v1';
 // /admin injecta { path } com o documento-chave; a página normal fica sem ele e só consegue ler
 const ADMIN = window.ADMIN;
-const EDIT = !!ADMIN;
-document.body.classList.toggle('view', !EDIT);
-document.getElementById('mode').textContent = EDIT ? 'Modo edição' : 'Só visualização';
+const CAN_EDIT = !!ADMIN; // tem a chave de escrita (sincronização)
+// As mesas arrastam-se com facilidade: com a chave, a edição começa bloqueada e ativa-se no botão do topo.
+let EDIT = false;
+const LOCK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const PEN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>';
+const modeEl = document.getElementById('mode');
+function paintMode() {
+  document.body.classList.toggle('view', !EDIT);
+  if (!CAN_EDIT) { modeEl.textContent = 'Só visualização'; return; }
+  modeEl.innerHTML = EDIT ? `${PEN} A editar` : `${LOCK} Bloqueado`;
+  modeEl.classList.toggle('locked', !EDIT);
+  modeEl.setAttribute('aria-pressed', String(EDIT));
+  modeEl.title = EDIT ? 'Toque para bloquear a edição' : 'Toque para ativar a edição';
+}
+if (CAN_EDIT) {
+  modeEl.setAttribute('role', 'button');
+  modeEl.tabIndex = 0;
+  const toggle = () => {
+    EDIT = !EDIT;
+    if (!EDIT) { ui.selected = null; ui.renaming = false; }
+    paintMode();
+    render();
+  };
+  modeEl.addEventListener('click', toggle);
+  modeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+}
+paintMode();
 
 function load() {
   try {
@@ -530,7 +659,7 @@ function load() {
   return { guests: [], tables: [] };
 }
 function save() {
-  if (!EDIT) return;
+  if (!CAN_EDIT) return;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
   schedulePush();
 }
@@ -543,7 +672,12 @@ const sync = { timer: null, pending: 0, retries: 0 };
 function setStatus(s, detail) {
   const b = document.getElementById('sync');
   const labels = { ok: '☁ Sincronizado', saving: '☁ A guardar…', err: '☁ Erro' + (detail ? ': ' + detail : '') };
-  b.textContent = labels[s];
+  b.textContent = '';
+  b.append('☁');
+  const t = document.createElement('span');
+  t.className = 't';
+  t.textContent = labels[s].slice(1);
+  b.append(t);
   b.classList.toggle('ok', s === 'ok');
   b.classList.toggle('err', s === 'err');
 }
@@ -551,10 +685,10 @@ function setStatus(s, detail) {
 /* Só quem abre o /admin consegue escrever. As regras do Firestore só aceitam uma escrita em `ref`
    se trouxer o campo `tok` igual ao `next` atual do documento-chave (que só o /admin conhece),
    e cada escrita roda esse `next`. Quem só tem o link normal lê, mas não consegue escrever. */
-const refAdmin = EDIT ? doc(db, ...ADMIN.path.split('/')) : null;
+const refAdmin = CAN_EDIT ? doc(db, ...ADMIN.path.split('/')) : null;
 let adminNext = null;
 const rnd = () => crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
-if (EDIT) {
+if (CAN_EDIT) {
   onSnapshot(refAdmin, (snap) => {
     if (snap.exists()) adminNext = snap.data().next;
     else setDoc(refAdmin, { next: rnd() }).catch((e) => setStatus('err', e.code || e.message));
@@ -568,7 +702,7 @@ function schedulePush() {
 }
 
 async function push() {
-  if (!EDIT) return;
+  if (!CAN_EDIT) return;
   if (adminNext === null) { sync.timer = setTimeout(push, 300); return; } // ainda a ler o documento-chave
   sync.timer = null;
   sync.pending++;
@@ -590,17 +724,17 @@ async function push() {
 // recebe alterações feitas noutros dispositivos em tempo real
 onSnapshot(ref, (snap) => {
   if (snap.metadata.hasPendingWrites) return;
-  if (!snap.exists()) { if (EDIT && (state.guests.length || state.tables.length)) push(); else setStatus('ok'); return; }
+  if (!snap.exists()) { if (CAN_EDIT && (state.guests.length || state.tables.length)) push(); else setStatus('ok'); return; }
   const { tok, ...data } = snap.data();
   if (!Array.isArray(data.guests) || !Array.isArray(data.tables)) return;
   if (JSON.stringify(data) !== JSON.stringify(state) && !drag && !ui.renaming && !ui.touching && !sync.timer) {
     state = data;
-    if (migrateGrid() && EDIT) save();
+    if (migrateGrid() && CAN_EDIT) save();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
     if (!table(ui.selected)) ui.selected = null;
     render();
   }
-  if (EDIT && migrateSeats()) { save(); render(); }
+  if (CAN_EDIT && migrateSeats()) { save(); render(); }
   if (!sync.pending) setStatus('ok');
 }, (e) => setStatus('err', e.code || e.message));
 
@@ -708,7 +842,7 @@ function fitSeats(t) {
 
 // migração única: mesas criadas antes da regra 9–12 passam a ter max(9, nº de sentados) lugares
 function migrateSeats() {
-  if (!EDIT || state.seatsRule === 2) return false;
+  if (!CAN_EDIT || state.seatsRule === 2) return false;
   state.tables.forEach((t) => { t.seats = Math.max(MIN_SEATS, seated(t.id).length); });
   state.seatsRule = 2;
   return true;
@@ -814,9 +948,9 @@ function labelGeom(s) {
     ? { x: cx, y: s.y - 4, fx: -0.5, fy: -1 }
     : { x: cx, y: s.y + 32, fx: -0.5, fy: 0 };
 }
-function seatLabel(s, g) {
+function seatLabel(s, g, k) {
   const q = labelGeom(s);
-  return `<div class="slabel" style="left:${q.x}px;top:${q.y}px;transform:translate(${q.fx * 100}%,${q.fy * 100}%);${colorStyle(g)}">${esc(g.name)}</div>`;
+  return `<div class="slabel" data-k="${k}" style="left:${q.x}px;top:${q.y}px;transform:translate(${q.fx * 100}%,${q.fy * 100}%);${colorStyle(g)}">${esc(g.name)}</div>`;
 }
 
 /* Com os nomes completos as mesas ocupam mais espaço. As posições guardadas (t.x, t.y) são sempre as do modo
@@ -922,19 +1056,46 @@ function renderGuests() {
   $('#guestList').innerHTML = list.length
     ? list.map((g) => {
         const t = table(g.tableId);
-        const sub = [g.group ? (EDIT ? `<span data-editname="${g.id}" data-focus="group" title="Clique para editar o grupo">${esc(g.group)}</span>` : esc(g.group)) : '', t ? `<b>${esc(t.name)}</b>` : ''].filter(Boolean).join(' · ');
+        const sub = [g.group ? esc(g.group) : '', t ? `<b>${esc(t.name)}</b>` : ''].filter(Boolean).join(' · ');
         return `
       <li ${EDIT ? `draggable="true" data-guest-drag="${g.id}"` : ''} class="${t ? 'placed' : ''}" style="${colorStyle(g)}">
         <span class="dot"></span>
-        <span class="gname"><span ${EDIT ? `data-editname="${g.id}" title="Clique para editar o nome"` : ''}>${esc(g.name)}</span>${sub ? `<small>${sub}</small>` : ''}</span>
+        <span class="gname"><span>${esc(g.name)}</span>${sub ? `<small>${sub}</small>` : ''}</span>
         ${EDIT ? `<button class="icon" data-action="removeGuest" data-id="${g.id}" title="Remover" aria-label="Remover ${esc(g.name)}">✕</button>` : ''}
       </li>`;
       }).join('')
     : `<li class="empty" style="display:block;cursor:default">${state.guests.length ? 'Nenhum resultado.' : EDIT ? 'Ainda não há convidados. Adicione o primeiro acima.' : 'Ainda não há convidados.'}</li>`;
 }
 
+/* Cada render recria a sala. Para a mesa não «saltar» ao ser selecionada, guarda-se a geometria de antes
+   e anima-se só o que mudou (tamanho/posição das mesas e dos lugares, anel de seleção, nomes a aparecer). */
+const GEO = ['left', 'top', 'width', 'height'];
+function snapshotRoom() {
+  const m = new Map();
+  for (const el of $('#room').querySelectorAll('[data-k]')) {
+    m.set(el.dataset.k, { geo: GEO.map((p) => parseFloat(el.style[p])), shadow: el.classList.contains('tbody') ? getComputedStyle(el).boxShadow : null });
+  }
+  return m;
+}
+function animateRoom(prev) {
+  if (!prev.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const opt = { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+  for (const el of $('#room').querySelectorAll('[data-k]')) {
+    const p = prev.get(el.dataset.k);
+    if (!p) { if (el.classList.contains('slabel')) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); continue; }
+    const from = {}, to = {};
+    GEO.forEach((g, i) => {
+      const a = p.geo[i], b = parseFloat(el.style[g]);
+      if (!isNaN(a) && !isNaN(b) && Math.abs(a - b) > 0.5) { from[g] = a + 'px'; to[g] = b + 'px'; }
+    });
+    if (p.shadow) { const now = getComputedStyle(el).boxShadow; if (now !== p.shadow) { from.boxShadow = p.shadow; to.boxShadow = now; } }
+    if (Object.keys(from).length) el.animate([from, to], opt);
+  }
+}
+
 function renderRoom() {
   const room = $('#room');
+  const prev = snapshotRoom();
   let maxX = 0, maxY = 0;
   spread = computeSpread();
   const ghosts = EDIT ? ghostSlots().map((p) => {
@@ -953,13 +1114,13 @@ function renderRoom() {
     const seatsHtml = L.seats.map((s, i) => {
       const g = people[i];
       return g
-        ? `<div class="seat filled ${inGroup(g) ? '' : 'dim'}" ${EDIT ? `draggable="true" data-guest-drag="${g.id}"` : ''} title="${esc(g.name)}" style="left:${s.x}px;top:${s.y}px;${colorStyle(g)}">${esc(initials(g.name))}</div>`
-        : `<div class="seat" style="left:${s.x}px;top:${s.y}px"></div>`;
-    }).join('') + (names ? L.seats.map((s, i) => (people[i] ? seatLabel(s, people[i]) : '')).join('') : '');
+        ? `<div class="seat filled ${inGroup(g) ? '' : 'dim'}" data-k="s:${t.id}:${i}" ${EDIT ? `draggable="true" data-guest-drag="${g.id}"` : ''} title="${esc(g.name)}" style="left:${s.x}px;top:${s.y}px;${colorStyle(g)}">${esc(initials(g.name))}</div>`
+        : `<div class="seat" data-k="s:${t.id}:${i}" style="left:${s.x}px;top:${s.y}px"></div>`;
+    }).join('') + (names ? L.seats.map((s, i) => (people[i] ? seatLabel(s, people[i], `l:${t.id}:${i}`) : '')).join('') : '');
     const b = L.body;
     return `
-      <div class="rt ${open ? 'sel' : ''}" data-table="${t.id}" style="left:${t.x * spread.x + OX}px;top:${t.y * spread.y + OY}px;width:${L.w}px;height:${L.h}px">
-        <div class="tbody ${t.shape === 'rect' ? 'rect' : 'round'}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px">
+      <div class="rt ${open ? 'sel' : ''}" data-table="${t.id}" data-k="t:${t.id}" style="left:${t.x * spread.x + OX}px;top:${t.y * spread.y + OY}px;width:${L.w}px;height:${L.h}px">
+        <div class="tbody ${t.shape === 'rect' ? 'rect' : 'round'}" data-k="b:${t.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px">
           <b${t.name.length > 12 ? ` style="font-size:${t.name.length > 20 ? 11.5 : 13}px"` : ''}>${esc(t.name)}</b><small>${people.length}/${t.seats}</small>
         </div>
         ${seatsHtml}
@@ -968,6 +1129,7 @@ function renderRoom() {
   room.style.width = maxX ? maxX + 160 + 'px' : '';
   room.style.height = maxY ? maxY + 80 + 'px' : '';
   applyZoom();
+  animateRoom(prev);
 
   if (!table(ui.selected)) ui.selected = null;
   renderTableBar();
@@ -1054,7 +1216,21 @@ function setPanel(open) {
   b.title = open ? 'Esconder o menu' : 'Mostrar o menu';
   try { localStorage.setItem('casamento-menu', open ? '1' : '0'); } catch {}
 }
-$('#panelBtn').addEventListener('click', () => setPanel($('#app').classList.contains('collapsed')));
+/* telemóvel: a sala desliza da direita por cima da lista (ver «.stage» no CSS) */
+const phone = matchMedia('(max-width: 900px)');
+function setRoom(open) {
+  document.body.classList.toggle('room-open', open && phone.matches);
+  $('#roomTab').setAttribute('aria-expanded', String(open && phone.matches));
+}
+$('#roomTab').addEventListener('click', () => setRoom(true));
+phone.addEventListener('change', () => setRoom(false));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('room-open') && !ui.renaming && !e.target.closest?.('input, textarea, select')) setRoom(false);
+});
+$('#panelBtn').addEventListener('click', () => {
+  if (phone.matches) { setRoom(false); return; } // no telemóvel este botão fecha a sala
+  setPanel($('#app').classList.contains('collapsed'));
+});
 try { if (localStorage.getItem('casamento-menu') === '0') setPanel(false); } catch {}
 
 /* zoom da sala */
@@ -1155,22 +1331,41 @@ $('#search').addEventListener('input', (e) => { ui.search = e.target.value; rend
 $('#onlyFree').addEventListener('change', (e) => { ui.onlyFree = e.target.checked; renderGuests(); });
 
 /* tocar numa mesa seleciona-a; arrastá-la para cima de outra troca as duas de sítio (os sítios são fixos) */
-let drag = null;
+let drag = null, bgTap = null;
 const room = $('#room');
+room.addEventListener('pointerup', (e) => {
+  const t = bgTap; bgTap = null;
+  if (t && ui.selected && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 8) { ui.selected = null; renderRoom(); }
+});
+room.addEventListener('pointercancel', () => { bgTap = null; });
 room.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.rename')) return;
   const el = e.target.closest('.rt:not(.ghost)');
   if (ui.renaming) document.activeElement.blur();
-  if (!el && ui.selected) { ui.selected = null; renderRoom(); return; }
+  if (!el && ui.selected) { bgTap = { x: e.clientX, y: e.clientY }; return; }
   if (!el || e.target.closest('.seat.filled')) return;
   if (EDIT && e.target.closest('.tbody small') && ui.selected === el.dataset.table) { e.preventDefault(); startSeatsEdit(); return; }
   const t = table(el.dataset.table);
-  drag = { el, t, sx: e.clientX, sy: e.clientY, l: el.offsetLeft, tp: el.offsetTop, moved: false, over: null };
-  el.setPointerCapture(e.pointerId);
+  const d = drag = { el, t, sx: e.clientX, sy: e.clientY, l: el.offsetLeft, tp: el.offsetTop, moved: false, over: null, touch: e.pointerType === 'touch', armed: false };
+  if (!d.touch) { el.setPointerCapture(e.pointerId); return; }
+  /* dedo: tocar seleciona, deslizar faz scroll da sala (nativo) e só segurar um instante «pega» na mesa para a mover */
+  if (EDIT) d.timer = setTimeout(() => {
+    if (drag !== d) return;
+    d.armed = true;
+    el.classList.add('lifted');
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    navigator.vibrate?.(12);
+  }, 350);
 });
+room.addEventListener('touchmove', (e) => { if (drag?.armed) e.preventDefault(); }, { passive: false });
 room.addEventListener('pointermove', (e) => {
-  if (!drag || !EDIT) return;
+  if (!drag) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (drag.touch && !drag.armed) { // mexeu antes de «pegar»: é um scroll, não toca na mesa
+    if (Math.hypot(dx, dy) > 8) { clearTimeout(drag.timer); drag = null; }
+    return;
+  }
+  if (!EDIT) return;
   if (!drag.moved && Math.hypot(dx, dy) < 4) return;
   drag.moved = true;
   drag.el.classList.add('dragging');
@@ -1185,9 +1380,11 @@ room.addEventListener('pointermove', (e) => {
 });
 const endDrag = (e) => {
   if (!drag) return;
-  const { moved, t, over } = drag;
+  const { moved, t, over, timer, el } = drag;
+  clearTimeout(timer);
+  el.classList.remove('lifted');
   drag = null;
-  if (e.type === 'pointercancel') { renderRoom(); return; }
+  if (e.type === 'pointercancel') { if (moved) renderRoom(); return; } // cancelado por um scroll: não mexe em nada
   if (moved) {
     const o = over && table(over.dataset.table);
     if (over?.dataset.slot) { // sítio livre: a mesa muda para lá
@@ -1233,47 +1430,87 @@ document.addEventListener('drop', (e) => {
 });
 document.addEventListener('dragend', clearOver);
 
-/* clicar no nome (ou no grupo) de um convidado na lista: edita nome e grupo */
-function startGuestEdit(span) {
-  const g = guest(span.dataset.editname);
-  if (!g) return;
-  const cell = span.closest('.gname');
-  const box = document.createElement('div');
-  box.className = 'gbox';
-  box.innerHTML = `
-    <input class="gedit" data-f="name" maxlength="60" aria-label="Nome do convidado" value="${esc(g.name)}">
-    <input class="gedit" data-f="group" maxlength="60" list="groups" autocomplete="off" placeholder="Grupo" aria-label="Grupo do convidado" value="${esc(g.group || '')}">`;
-  const [nameIn, groupIn] = box.querySelectorAll('input');
-  let done = false;
-  const finish = (ok) => {
-    if (done) return;
-    done = true;
-    ui.renaming = false;
-    const name = clean(nameIn.value);
-    const group = canonGroup(groupIn.value);
-    if (!ok || !name || (name === g.name && group === (g.group || ''))) { renderGuests(); return; }
-    if (norm(name) !== norm(g.name) && nameTaken(name)) { alert(`“${name}” já está na lista.`); renderGuests(); return; }
-    g.name = name;
-    g.group = group;
-    ensureGroupColor(group);
-    commit();
-  };
-  box.addEventListener('keydown', (e) => {
-    e.stopPropagation();
-    if (e.key === 'Enter') finish(true);
-    else if (e.key === 'Escape') finish(false);
-  });
-  box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget)) finish(true); });
-  cell.closest('li').draggable = false; // senão não se consegue selecionar texto com o rato
-  cell.replaceChildren(box);
-  ui.renaming = true;
-  const first = span.dataset.focus === 'group' ? groupIn : nameIn;
-  first.focus();
-  first.select();
+/* tocar num convidado na lista abre uma janela de edição: nada muda até carregar em «Guardar».
+   Cancelar, Esc ou tocar fora descartam tudo, por isso um toque sem querer não estraga nada. */
+const dlg = $('#guestDlg'), gForm = $('#guestEditForm');
+let editing = null;
+
+function tableMatches(q) {
+  const k = norm(q);
+  const all = state.tables.map((t) => ({ t, n: norm(t.name) }));
+  return all.filter((x) => !k || x.n.includes(k))
+    .sort((a, b) => (b.n.startsWith(k) - a.n.startsWith(k)) || collator.compare(a.t.name, b.t.name)).map((x) => x.t);
 }
+function renderTableSugg() {
+  const q = gForm.table.value, k = norm(q);
+  const list = tableMatches(q).filter((t) => norm(t.name) !== k).slice(0, 8);
+  $('#gdTables').innerHTML = list.map((t) => {
+    const full = seated(t.id).length >= t.seats && t.id !== editing?.tableId;
+    return `<button type="button" class="gchip" data-pick-table="${t.id}" style="--bd:var(--gold);--bg-c:var(--gold-soft)${full ? ';opacity:.55' : ''}">${esc(t.name)} · ${seated(t.id).length}/${t.seats}</button>`;
+  }).join('');
+}
+function openGuestEdit(id) {
+  const g = guest(id);
+  if (!g || ui.renaming) return;
+  editing = g;
+  ui.renaming = true; // enquanto a janela está aberta, alterações vindas de outros dispositivos não mexem na lista
+  gForm.name.value = g.name;
+  gForm.group.value = g.group || '';
+  gForm.table.value = table(g.tableId)?.name || '';
+  $('#gdErr').textContent = '';
+  renderSugg(gForm);
+  $('#gdTables').innerHTML = '';
+  dlg.showModal();
+  gForm.name.focus();
+  gForm.name.select();
+}
+function closeGuestEdit() {
+  if (dlg.open) dlg.close();
+}
+dlg.addEventListener('close', () => { editing = null; ui.renaming = false; renderGuests(); });
+dlg.addEventListener('click', (e) => { if (e.target === dlg) closeGuestEdit(); }); // tocar fora = cancelar
+$('#gdCancel').addEventListener('click', closeGuestEdit);
+gForm.group.addEventListener('input', () => renderSugg(gForm));
+gForm.table.addEventListener('input', renderTableSugg);
+gForm.table.addEventListener('focus', renderTableSugg);
+gForm.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pick-table]');
+  if (!b) return;
+  gForm.table.value = table(b.dataset.pickTable).name;
+  $('#gdTables').innerHTML = '';
+});
+gForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const g = editing && guest(editing.id);
+  if (!g) { closeGuestEdit(); return; }
+  const fail = (m) => { $('#gdErr').textContent = m; };
+  const name = clean(gForm.name.value);
+  if (!name) return fail('Indique um nome.');
+  if (norm(name) !== norm(g.name) && nameTaken(name)) return fail(`“${name}” já está na lista.`);
+  let target = null;
+  const q = clean(gForm.table.value);
+  if (q) {
+    const exact = state.tables.find((t) => norm(t.name) === norm(q));
+    const near = tableMatches(q);
+    target = exact || (near.length === 1 ? near[0] : null);
+    if (!target) return fail(near.length ? 'Escolha uma das mesas sugeridas.' : `Não existe nenhuma mesa “${q}”.`);
+    if (target.id !== g.tableId && seated(target.id).length >= target.seats) {
+      if (target.manual || target.seats >= MAX_SEATS) return fail(`${target.name} está cheia (${target.seats} lugares).`);
+      target.seats++;
+    }
+  }
+  const from = table(g.tableId), group = canonGroup(gForm.group.value);
+  g.name = name;
+  g.group = group;
+  ensureGroupColor(group);
+  g.tableId = target ? target.id : null;
+  fitSeats(from);
+  closeGuestEdit();
+  commit();
+});
 document.addEventListener('click', (e) => {
-  const span = e.target.closest('[data-editname]');
-  if (span && !ui.renaming) startGuestEdit(span);
+  const li = e.target.closest('#guestList li[data-guest-drag]');
+  if (li && !e.target.closest('button, input')) openGuestEdit(li.dataset.guestDrag);
 });
 
 /* escrever com uma mesa selecionada: edita o nome */
@@ -1434,6 +1671,7 @@ function tdBegin() {
   if (!g) { td = null; return; }
   td.active = true;
   ui.touching = true;
+  if (phone.matches && !td.el.classList.contains('seat')) { td.openedRoom = true; setRoom(true); }
   td.el.classList.add('drag-src');
   td.ghost = document.createElement('div');
   td.ghost.className = 'dragghost';
@@ -1473,6 +1711,7 @@ function tdEnd(drop) {
   clearOver();
   ui.touching = false;
   if (target) assign(t.id, target.classList.contains('rt') ? target.dataset.table : null);
+  if (t.openedRoom) setTimeout(() => setRoom(false), target ? 450 : 0);
 }
 document.addEventListener('touchstart', (e) => {
   if (td) tdEnd(false);
@@ -1482,7 +1721,7 @@ document.addEventListener('touchstart', (e) => {
   const p = e.touches[0];
   td = { id: el.dataset.guestDrag, el, sx: p.clientX, sy: p.clientY, x: p.clientX, y: p.clientY, active: false };
   el.draggable = false; // evita o arrasto nativo, que entra em conflito
-  if (!el.classList.contains('seat')) td.timer = setTimeout(tdBegin, 250);
+  td.timer = setTimeout(tdBegin, el.classList.contains('seat') ? 320 : 250); // segurar um instante; deslizar antes disso é scroll
 }, { passive: true });
 document.addEventListener('touchmove', (e) => {
   if (!td) return;
@@ -1490,8 +1729,7 @@ document.addEventListener('touchmove', (e) => {
   td.x = p.clientX; td.y = p.clientY;
   if (!td.active) {
     const d = Math.hypot(td.x - td.sx, td.y - td.sy);
-    if (td.el.classList.contains('seat')) { if (d > 6) tdBegin(); }
-    else if (d > 8) tdEnd(false); // o dedo mexeu antes do tempo: é para fazer scroll
+    if (d > 8) tdEnd(false); // o dedo mexeu antes do tempo: é para fazer scroll
     if (!td?.active) return;
   }
   e.preventDefault();

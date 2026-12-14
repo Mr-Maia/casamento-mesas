@@ -6,6 +6,7 @@
     "indexes": "firestore.indexes.json"
   },
   "hosting": {
+    "site": "o-nosso-casamento",
     "public": "public",
     "cleanUrls": true,
     "ignore": [
@@ -26,8 +27,23 @@
     ],
     "redirects": [
       {
+        "source": "/admin",
+        "destination": "/",
+        "type": 301
+      },
+      {
         "source": "/admin/",
-        "destination": "/admin",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/editor",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/editor/",
+        "destination": "/",
         "type": 301
       }
     ]
