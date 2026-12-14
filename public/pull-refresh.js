@@ -1,5 +1,6 @@
 // Puxar para atualizar. O scroll das páginas é interno (listas, sala), por isso o browser não o faz sozinho,
-// e na app instalada nem sequer há botão de recarregar. Recarrega só a página onde estamos (o separador mantém-se).
+// e na app instalada nem sequer há botão de recarregar. Dentro da app recarrega-a toda (todas as secções)
+// e o separador onde estávamos mantém-se.
 (() => {
   if (!matchMedia('(pointer: coarse)').matches) return;
   const THRESHOLD = 110;
@@ -43,7 +44,9 @@
   const end = () => {
     const go = y0 !== null && dy >= THRESHOLD;
     y0 = null; dy = 0; hide();
-    if (go) location.reload();
+    if (!go) return;
+    if (self !== top) { try { top.postMessage({ casamento: 'refresh' }, location.origin); return; } catch {} }
+    location.reload();
   };
   addEventListener('touchend', end, { passive: true });
   addEventListener('touchcancel', () => { y0 = null; dy = 0; hide(); }, { passive: true });

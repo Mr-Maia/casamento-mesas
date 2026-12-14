@@ -627,7 +627,7 @@ async function shareView(btn) {
 <script>if (window.ADMIN) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, doc, onSnapshot, getDocFromServer, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyAxo0aLpfqn1OB1IN24Xs7Vh8KYg6RMURc',
@@ -655,8 +655,12 @@ function load() {
   } catch {}
   return { guests: [], tables: [] };
 }
+let remote = null; // última versão vinda da base de dados, à espera de poder ser aplicada
+let rev = 0;       // conta as alterações locais (para descartar respostas que chegam atrasadas)
 function save() {
   if (!CAN_EDIT) return;
+  rev++;
+  remote = null; // o que está no ecrã passou a ser o mais recente
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
   schedulePush();
 }
@@ -668,7 +672,7 @@ const sync = { timer: null, pending: 0, retries: 0 };
 
 function setStatus(s, detail) {
   const b = document.getElementById('sync');
-  const labels = { ok: '☁ Sincronizado', saving: '☁ A guardar…', err: '☁ Erro' + (detail ? ': ' + detail : '') };
+  const labels = { ok: '☁ Sincronizado', saving: '☁ A guardar…', off: '☁ Sem ligação', err: '☁ Erro' + (detail ? ': ' + detail : '') };
   b.textContent = '';
   b.append('☁');
   const t = document.createElement('span');
@@ -676,7 +680,7 @@ function setStatus(s, detail) {
   t.textContent = labels[s].slice(1);
   b.append(t);
   b.classList.toggle('ok', s === 'ok');
-  b.classList.toggle('err', s === 'err');
+  b.classList.toggle('err', s === 'err' || s === 'off');
 }
 
 /* Só quem abre o /admin consegue escrever. As regras do Firestore só aceitam uma escrita em `ref`
@@ -724,16 +728,42 @@ onSnapshot(ref, (snap) => {
   if (!snap.exists()) { if (CAN_EDIT && (state.guests.length || state.tables.length)) push(); else setStatus('ok'); return; }
   const { tok, ...data } = snap.data();
   if (!Array.isArray(data.guests) || !Array.isArray(data.tables)) return;
-  if (JSON.stringify(data) !== JSON.stringify(state) && !drag && !ui.renaming && !ui.touching && !sync.timer) {
-    state = data;
-    if (migrateGrid() && CAN_EDIT) save();
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-    if (!table(ui.selected)) ui.selected = null;
-    render();
-  }
+  remote = data;
+  applyRemote();
   if (CAN_EDIT && migrateSeats()) { save(); render(); }
   if (!sync.pending) setStatus('ok');
 }, (e) => setStatus('err', e.code || e.message));
+
+/* Mantém este dispositivo igual à base de dados sem ser preciso atualizar a página:
+   - o que chega enquanto se está a editar (janela, arrastar…) fica guardado e entra assim que acabar;
+   - ao voltar à app, ao recuperar a ligação e de 30 em 30 segundos vai-se buscar a versão mais recente ao servidor. */
+function applyRemote() {
+  if (!remote || drag || ui.renaming || ui.touching || sync.timer || sync.pending) return;
+  const data = remote;
+  remote = null;
+  if (JSON.stringify(data) === JSON.stringify(state)) return;
+  state = data;
+  if (migrateGrid() && CAN_EDIT) save();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  if (!table(ui.selected)) ui.selected = null;
+  render();
+}
+async function refreshFromServer() {
+  const r0 = rev;
+  try {
+    const snap = await getDocFromServer(ref);
+    if (snap.exists() && r0 === rev) { // se entretanto se alterou algo aqui, esta resposta já é antiga
+      const { tok, ...data } = snap.data();
+      if (Array.isArray(data.guests) && Array.isArray(data.tables)) { remote = data; applyRemote(); }
+    }
+    if (!sync.pending && !sync.timer) setStatus('ok');
+  } catch (e) { setStatus(navigator.onLine ? 'err' : 'off', e.code || e.message); }
+}
+setInterval(applyRemote, 1000);
+setInterval(() => { if (!document.hidden) refreshFromServer(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFromServer(); });
+addEventListener('online', refreshFromServer);
+addEventListener('offline', () => setStatus('off'));
 
 const GRID_X = 190, GRID_Y = 100; // grelha fixa das mesas (ver freeSlot)
 let state = load();

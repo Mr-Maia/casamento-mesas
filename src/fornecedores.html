@@ -159,23 +159,37 @@
   /* tarefas */
   .sec { display: flex; align-items: baseline; gap: 8px; margin: 22px 2px 0; font: 600 20px/1.2 var(--serif); }
   .sec small { font: 500 12px var(--sans); color: var(--muted); }
+  .month { margin-top: 16px; }
+  .mh { display: flex; align-items: center; gap: 8px; padding: 0 4px 6px; }
+  .mh b { font: 600 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+  .mh .chip { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); }
+  .mh .mp { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .mh::after { content: none; }
+  .month.now .tasks { border-color: rgba(42, 127, 121, .45); box-shadow: 0 0 0 3px rgba(42, 127, 121, .07), var(--shadow-sm); }
+  .month.past { opacity: .85; }
   .tasks {
-    margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
     box-shadow: var(--shadow-sm); padding: 4px 6px; list-style: none; display: grid;
   }
-  .task { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; padding: 10px 10px; border-radius: 12px; cursor: default; }
+  .task { display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-items: center; padding: 10px 10px; border-radius: 12px; cursor: default; }
+  .task .tt small { font-size: 12.5px; font-weight: 400; color: var(--muted); font-style: italic; }
+  .task .ta { font: 600 15px var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; }
+  .task.done .ta { color: var(--muted); text-decoration: line-through; }
+  .task.ptask .tt::before { content: '€'; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; background: var(--gold-soft); color: var(--gold-deep); font-size: 10px; font-weight: 700; vertical-align: 1px; }
   .task + .task { box-shadow: 0 -1px 0 var(--line); }
   body:not(.view) .task { cursor: pointer; }
   body:not(.view) .task:hover { background: var(--accent-soft); box-shadow: none; }
   body:not(.view) .task:hover + .task { box-shadow: none; }
   .task .tt { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
-  .task .td { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+  .task .td { grid-column: 2 / span 2; grid-row: 2; font-size: 12.5px; color: var(--muted); }
   .task .td em { font-style: normal; font-weight: 600; margin-left: 4px; }
   .task.late .td em { color: var(--danger); }
   .task.soon .td em { color: var(--gold-deep); }
   .task.done .tt { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(138, 123, 127, .5); }
   .task.done .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
-  .task .tick { grid-row: 1 / span 2; }
+  .task .tick { grid-column: 1; grid-row: 1 / span 2; }
+  .task .tt { grid-column: 2; grid-row: 1; min-width: 0; }
+  .task .ta { grid-column: 3; grid-row: 1; justify-self: end; }
   .kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--line); }
   .kind[hidden] { display: none; }
   .kind button {
@@ -346,7 +360,7 @@ async function shareView(btn) {
 <script>if (window.ADMIN) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, doc, onSnapshot, getDocFromServer, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyAxo0aLpfqn1OB1IN24Xs7Vh8KYg6RMURc',
@@ -370,8 +384,12 @@ function load() {
   } catch {}
   return emptyState();
 }
+let remote = null; // última versão vinda da base de dados, à espera de poder ser aplicada
+let rev = 0;       // conta as alterações locais (para descartar respostas que chegam atrasadas)
 function save() {
   if (!EDIT) return;
+  rev++;
+  remote = null; // o que está no ecrã passou a ser o mais recente
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
   schedulePush();
 }
@@ -385,11 +403,11 @@ const sync = { timer: null, pending: 0, retries: 0 };
 
 function setStatus(s, detail) {
   const b = document.getElementById('sync');
-  const labels = { ok: 'Sincronizado', saving: 'A guardar…', err: 'Erro' + (detail ? ': ' + detail : '') };
+  const labels = { ok: 'Sincronizado', saving: 'A guardar…', off: 'Sem ligação', err: 'Erro' + (detail ? ': ' + detail : '') };
   b.innerHTML = `☁<span class="t"> ${esc(labels[s])}</span>`;
   b.title = labels[s];
   b.classList.toggle('ok', s === 'ok');
-  b.classList.toggle('err', s === 'err');
+  b.classList.toggle('err', s === 'err' || s === 'off');
 }
 
 const refAdmin = EDIT ? doc(db, ...ADMIN.path.split('/')) : null;
@@ -434,13 +452,39 @@ onSnapshot(ref, (snap) => {
   const { tok, ...data } = snap.data();
   if (!Array.isArray(data.suppliers)) return;
   data.events = Array.isArray(data.events) ? data.events : [];
-  if (JSON.stringify(data) !== JSON.stringify(state) && !sync.timer && !ui.editing) {
-    state = data;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-    render();
-  }
+  remote = data;
+  applyRemote();
   if (!sync.pending) setStatus('ok');
 }, (e) => setStatus('err', e.code || e.message));
+
+/* Mantém este dispositivo igual à base de dados sem ser preciso atualizar a página:
+   - o que chega enquanto se está a editar (janela aberta) fica guardado e entra assim que acabar;
+   - ao voltar à app, ao recuperar a ligação e de 30 em 30 segundos vai-se buscar a versão mais recente ao servidor. */
+function applyRemote() {
+  if (!remote || sync.timer || sync.pending || ui.editing) return;
+  const data = remote;
+  remote = null;
+  if (JSON.stringify(data) === JSON.stringify(state)) return;
+  state = data;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  render();
+}
+async function refreshFromServer() {
+  const r0 = rev;
+  try {
+    const snap = await getDocFromServer(ref);
+    if (snap.exists() && r0 === rev) { // se entretanto se alterou algo aqui, esta resposta já é antiga
+      const { tok, ...data } = snap.data();
+      if (Array.isArray(data.suppliers)) { data.events = Array.isArray(data.events) ? data.events : []; remote = data; applyRemote(); }
+    }
+    if (!sync.pending && !sync.timer) setStatus('ok');
+  } catch (e) { setStatus(navigator.onLine ? 'err' : 'off', e.code || e.message); }
+}
+setInterval(applyRemote, 1000);
+setInterval(() => { if (!document.hidden) refreshFromServer(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFromServer(); });
+addEventListener('online', refreshFromServer);
+addEventListener('offline', () => setStatus('off'));
 
 /* ---------- utilitários ---------- */
 let state = load();
@@ -485,8 +529,7 @@ function relative(d) {
 const supplier = (id) => state.suppliers.find((s) => s.id === id);
 // tarefa = título + prazo, sem custos (os dados antigos «por começar, com prazo» também contam como tarefas)
 const isTask = (s) => !!s.todo && !(s.payments || []).length && !(s.total > 0);
-const taskRank = (s) => (s.done ? 2 : s.deadline ? 0 : 1);
-const byTask = (a, b) => taskRank(a) - taskRank(b) || (a.deadline || '').localeCompare(b.deadline || '') || collator.compare(a.name, b.name);
+const byTask = (a, b) => (a.deadline || '9').localeCompare(b.deadline || '9') || collator.compare(a.name, b.name);
 const sumOf = (s) => (s.payments || []).reduce((a, p) => a + p.amount, 0);
 const totalOf = (s) => Math.max(s.total || 0, sumOf(s));
 const paidOf = (s) => (s.payments || []).reduce((a, p) => a + (p.paid ? p.amount : 0), 0);
@@ -515,17 +558,39 @@ function render() {
       <div class="left ${left <= 0 && total > 0 ? 'zero' : ''}"><span class="lbl">Por pagar</span><b>${eur(Math.max(0, left))}</b></div>
     </div>
     <div class="bar ${total && left <= 0 ? 'done' : ''}" role="img" aria-label="${pct}% pago"><span style="width:${pct}%"></span></div>`;
-  $('#tasks').innerHTML = tasks.length ? `
-    <h2 class="sec">Tarefas <small>${tasks.filter((t) => !t.done).length} por fazer</small></h2>
-    <ul class="tasks">${tasks.map((t) => {
-      const d = t.deadline ? daysUntil(t.deadline) : null;
-      const cls = t.done ? 'done' : d !== null && d < 0 ? 'late' : d !== null && d <= 7 ? 'soon' : '';
-      const when = t.deadline ? `${fmtDate(t.deadline)}${t.done ? '' : `<em>${relative(d)}</em>`}` : 'sem prazo';
-      const tick = EDIT
-        ? `<span class="tick" role="checkbox" aria-checked="${!!t.done}" aria-label="Concluída" tabindex="0" data-sid="${t.id}" data-task="1" title="${t.done ? 'Marcar como por fazer' : 'Marcar como concluída'}">✓</span>`
-        : '<span class="tick" aria-hidden="true">✓</span>';
-      return `<li class="task ${cls}" data-id="${t.id}" ${EDIT ? 'role="button" tabindex="0"' : ''}>${tick}<span class="tt">${esc(t.name)}</span><span class="td">${when}</span></li>`;
-    }).join('')}</ul>
+  // tarefas + pagamentos com data (os «Pagar X» vêm dos custos dos fornecedores), agrupados por mês
+  const items = tasks.map((t) => ({ kind: 'task', id: t.id, sid: t.id, title: t.name, date: t.deadline || '', done: !!t.done }));
+  for (const s of sups) for (const c of costsOf(s)) {
+    if (c.due && c.id) items.push({ kind: 'pay', id: c.id, sid: s.id, title: `Pagar ${s.name}`, note: c.label, amount: c.amount, date: c.due, done: c.paid });
+  }
+  const months = new Map();
+  for (const it of items.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || collator.compare(a.title, b.title))) {
+    const k = it.date ? it.date.slice(0, 7) : 'sem-prazo';
+    if (!months.has(k)) months.set(k, []);
+    months.get(k).push(it);
+  }
+  const rowHtml = (it) => {
+    const d = it.date ? daysUntil(it.date) : null;
+    const cls = it.done ? 'done' : d !== null && d < 0 ? 'late' : d !== null && d <= 7 ? 'soon' : '';
+    const when = it.date ? `${fmtDate(it.date)}${it.done ? '' : `<em>${relative(d)}</em>`}` : 'sem prazo';
+    const tick = EDIT
+      ? `<span class="tick" role="checkbox" aria-checked="${it.done}" aria-label="${it.kind === 'pay' ? 'Pago' : 'Concluída'}" tabindex="0" data-sid="${it.sid}" ${it.kind === 'pay' ? `data-cid="${it.id}"` : 'data-task="1"'} title="${it.kind === 'pay' ? (it.done ? 'Marcar como por pagar' : 'Marcar como pago') : (it.done ? 'Marcar como por fazer' : 'Marcar como concluída')}">✓</span>`
+      : '<span class="tick" aria-hidden="true">✓</span>';
+    return `<li class="task ${it.kind === 'pay' ? 'ptask' : ''} ${cls}" data-id="${it.sid}" ${EDIT ? 'role="button" tabindex="0"' : ''}>${tick}<span class="tt">${esc(it.title)}${it.note ? `<small> · ${esc(it.note)}</small>` : ''}</span>${it.amount ? `<span class="ta">${eur(it.amount)}</span>` : ''}<span class="td">${when}</span></li>`;
+  };
+  const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const thisMonth = todayStr().slice(0, 7);
+  const pending = items.filter((i) => !i.done).length;
+  $('#tasks').innerHTML = items.length ? `
+    <h2 class="sec">Tarefas <small>${pending} por fazer</small></h2>
+    ${[...months].map(([k, list]) => {
+      const toPay = list.filter((i) => i.kind === 'pay' && !i.done).reduce((a, i) => a + i.amount, 0);
+      const label = k === 'sem-prazo' ? 'Sem prazo' : `${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
+      return `<section class="month ${k === thisMonth ? 'now' : k < thisMonth ? 'past' : ''}">
+        <div class="mh"><b>${label}</b>${k === thisMonth ? '<span class="chip">este mês</span>' : ''}<span class="mp">${toPay ? `a pagar ${eur(toPay)}` : ''}</span></div>
+        <ul class="tasks">${list.map(rowHtml).join('')}</ul>
+      </section>`;
+    }).join('')}
     ${sups.length ? '<h2 class="sec">Fornecedores</h2>' : ''}` : '';
   $('#list').innerHTML = sups.length ? sups.map((s) => {
     const costs = costsOf(s), p = paidOf(s), t = totalOf(s);
@@ -709,17 +774,18 @@ $('#list').addEventListener('click', (e) => {
   const c = e.target.closest('.sup, .task');
   if (c) openSupplier(c.dataset.id);
 });
+const tickAction = (t) => (t.dataset.task ? toggleDone(t.dataset.sid) : togglePaid(t.dataset.sid, t.dataset.cid));
 $('#tasks').addEventListener('click', (e) => {
   if (!EDIT) return;
-  const t = e.target.closest('.tick[data-task]');
-  if (t) { toggleDone(t.dataset.sid); return; }
+  const t = e.target.closest('.tick[data-sid]');
+  if (t) { tickAction(t); return; }
   const c = e.target.closest('.task');
   if (c) openSupplier(c.dataset.id);
 });
 $('#tasks').addEventListener('keydown', (e) => {
   if (!EDIT || (e.key !== 'Enter' && e.key !== ' ')) return;
-  const t = e.target.closest('.tick[data-task]');
-  if (t) { e.preventDefault(); toggleDone(t.dataset.sid); return; }
+  const t = e.target.closest('.tick[data-sid]');
+  if (t) { e.preventDefault(); tickAction(t); return; }
   const c = e.target.closest('.task');
   if (c) { e.preventDefault(); openSupplier(c.dataset.id); }
 });

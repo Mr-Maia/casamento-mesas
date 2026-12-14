@@ -133,6 +133,7 @@ $('mode').innerHTML = EDIT
   : '<b>Só leitura</b><span>Para consultar. Não é possível alterar nada aqui.</span>';
 
 const frames = {}; // cada página carrega à primeira visita e fica viva (mantém a sincronização)
+let current = null;
 
 function show(id) {
   const tab = TABS.find(t => t.id === id) || TABS[0];
@@ -148,6 +149,7 @@ function show(id) {
     if (a.dataset.id === tab.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   document.title = `${tab.label} · Casamento`;
+  current = tab.id;
   return tab.id;
 }
 
@@ -157,7 +159,15 @@ $('nav').addEventListener('click', e => {
   if (b) show(b.dataset.id);
 });
 if (location.hash) history.replaceState(null, '', location.pathname);
-show(TABS[0].id);
+// Puxar para atualizar (vem das páginas): recarrega a app toda e volta ao separador onde se estava.
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.data?.casamento !== 'refresh') return;
+  try { sessionStorage.setItem('casamento-aba', current); } catch {}
+  location.reload();
+});
+let start = TABS[0].id;
+try { const s = sessionStorage.getItem('casamento-aba'); sessionStorage.removeItem('casamento-aba'); if (TABS.some(t => t.id === s)) start = s; } catch {}
+show(start);
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
