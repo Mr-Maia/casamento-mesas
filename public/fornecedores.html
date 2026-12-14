@@ -145,11 +145,14 @@
   body:not(.view) .costs li:not(.paid) .tick:hover { border-color: var(--ok); }
   .costs .amt { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 4.5em; }
   .costs .dt { color: var(--muted); font-size: 13px; }
-  .costs .dt em { font-style: normal; font-weight: 600; margin-left: 4px; }
+  .costs .dt em { font-style: normal; font-weight: 600; margin-left: 6px; }
   .costs li.paid .amt, .costs li.paid .dt { color: var(--muted); }
   .costs li.paid .amt { text-decoration: line-through; text-decoration-color: rgba(138, 123, 127, .5); }
-  .costs li.late .dt em { color: var(--danger); }
-  .costs li.soon .dt em { color: var(--gold-deep); }
+  .costs li.late .dt em, .task.late .td em, .costs li.soon .dt em, .task.soon .td em {
+    display: inline-block; padding: 1px 9px; border-radius: 999px; border: 1px solid; font-size: 12px; line-height: 1.5;
+  }
+  .costs li.soon .dt em, .task.soon .td em { background: #fdf0b8; border-color: #e3c34a; color: #7a5b00; }
+  .costs li.late .dt em, .task.late .td em { background: #fbdde3; border-color: #e58aa0; color: #a3254b; }
   .sup .none { margin: 0; color: var(--muted); font-size: 13px; font-style: italic; }
   .sup .sumfoot { display: flex; gap: 14px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--line-strong); font-size: 12.5px; color: var(--muted); }
   .sup .sumfoot b { color: var(--ink); font-weight: 600; }
@@ -189,9 +192,7 @@
   body:not(.view) .task:hover + .task { box-shadow: none; }
   .task .tt { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
   .task .td { grid-column: 2 / span 2; grid-row: 2; font-size: 12.5px; color: var(--muted); }
-  .task .td em { font-style: normal; font-weight: 600; margin-left: 4px; }
-  .task.late .td em { color: var(--danger); }
-  .task.soon .td em { color: var(--gold-deep); }
+  .task .td em { font-style: normal; font-weight: 600; margin-left: 6px; }
   .task.done .tt { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(138, 123, 127, .5); }
   .task.done .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
   .task .tick { grid-column: 1; grid-row: 1 / span 2; }
@@ -530,6 +531,8 @@ const daysUntil = (s) => dayNum(s) - dayNum(todayStr());
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const fmtDate = (s) => { const d = utcDate(s); return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(utcDate(s).getTime());
+// menos de 20 dias → «soon» (etiqueta amarela); menos de 10, ou já passado → «late» (etiqueta vermelha)
+const urgency = (d) => (d === null ? '' : d < 10 ? 'late' : d < 20 ? 'soon' : '');
 function relative(d) {
   if (d === 0) return 'hoje';
   if (d === 1) return 'amanhã';
@@ -585,7 +588,7 @@ function render() {
   }
   const rowHtml = (it) => {
     const d = it.date ? daysUntil(it.date) : null;
-    const cls = it.done ? 'done' : d !== null && d < 0 ? 'late' : d !== null && d <= 7 ? 'soon' : '';
+    const cls = it.done ? 'done' : urgency(d);
     const when = it.date ? `${fmtDate(it.date)}${it.done ? '' : `<em>${relative(d)}</em>`}` : 'sem prazo';
     const tick = EDIT
       ? `<span class="tick" role="checkbox" aria-checked="${it.done}" aria-label="${it.kind === 'pay' ? 'Pago' : 'Concluída'}" tabindex="0" data-sid="${it.sid}" ${it.kind === 'pay' ? `data-cid="${it.id}"` : 'data-task="1"'} title="${it.kind === 'pay' ? (it.done ? 'Marcar como por pagar' : 'Marcar como pago') : (it.done ? 'Marcar como por fazer' : 'Marcar como concluída')}">✓</span>`
@@ -608,7 +611,7 @@ function render() {
     const costs = costsOf(s), p = paidOf(s), t = totalOf(s);
     const rows = costs.map((c) => {
       const d = c.due ? daysUntil(c.due) : null;
-      const cls = c.paid ? 'paid' : d !== null && d < 0 ? 'late' : d !== null && d <= 14 ? 'soon' : '';
+      const cls = c.paid ? 'paid' : urgency(d);
       const when = c.due ? `${fmtDate(c.due)}${c.paid ? '' : `<em>${relative(d)}</em>`}` : 'sem data';
       const tick = EDIT
         ? `<span class="tick" role="checkbox" aria-checked="${c.paid}" aria-label="Pago" tabindex="0" data-sid="${s.id}" data-cid="${c.id || 'rest'}" title="${c.paid ? 'Marcar como por pagar' : 'Marcar como pago'}">✓</span>`
