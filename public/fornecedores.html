@@ -150,7 +150,18 @@
   .sup .nm { margin: 0; flex: 1; min-width: 0; font: 600 20px/1.2 var(--serif); overflow-wrap: anywhere; }
   .sup .tot { font: 600 20px/1.2 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; }
   .costs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .costs li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 14px; }
+  .costs li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 14px; padding: 4px 8px; margin: 0 -8px; border-radius: 10px; }
+  /* quem paga: rosa pastel (noiva) ou azul turquesa pastel (noivo); sem cor = os dois */
+  .costs li.by-noiva, .task.by-noiva { background: #fde4ec; }
+  .costs li.by-noivo, .task.by-noivo { background: #dcf1f1; }
+  .costs li.by-noiva.paid, .costs li.by-noivo.paid, .task.by-noiva.done, .task.by-noivo.done { opacity: .72; }
+  body:not(.view) .month .task.by-noiva:hover { background: #fbd5e2; }
+  body:not(.view) .month .task.by-noivo:hover { background: #cbeaea; }
+  .who { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .who em { font-style: normal; font-size: 12px; }
+  .wbtn { font: 600 12.5px var(--sans); padding: 6px 14px; border-radius: 999px; cursor: pointer; background: #fff; border: 1px solid var(--line-strong); color: var(--muted); }
+  .wbtn.noiva[aria-pressed=true] { background: #fbc9d9; border-color: #f08fae; color: #9c2a52; }
+  .wbtn.noivo[aria-pressed=true] { background: #bfe6e7; border-color: #6fc1c4; color: #17696c; }
   .costs .nt { flex-basis: 100%; margin-left: 30px; font-size: 12.5px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
   .tick {
     flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
@@ -556,7 +567,7 @@ const sumOf = (s) => (s.payments || []).reduce((a, p) => a + p.amount, 0);
 const totalOf = (s) => Math.max(s.total || 0, sumOf(s));
 const paidOf = (s) => (s.payments || []).reduce((a, p) => a + (p.paid ? p.amount : 0), 0);
 function costsOf(s) {
-  const list = (s.payments || []).map((p) => ({ id: p.id, amount: p.amount, due: p.due || '', paid: !!p.paid, label: p.label || '' }));
+  const list = (s.payments || []).map((p) => ({ id: p.id, amount: p.amount, due: p.due || '', paid: !!p.paid, label: p.label || '', payer: p.payer || '' }));
   const rest = (s.total || 0) - sumOf(s);
   if (rest > 0) list.push({ id: null, amount: rest, due: '', paid: false, label: '' });
   return list.sort((a, b) => (!a.due - !b.due) || a.due.localeCompare(b.due));
@@ -583,7 +594,7 @@ function render() {
   // tarefas + pagamentos com data (os «Pagar X» vêm dos custos dos fornecedores), agrupados por mês
   const items = tasks.map((t) => ({ kind: 'task', id: t.id, sid: t.id, title: t.name, date: t.deadline || '', done: !!t.done }));
   for (const s of sups) for (const c of costsOf(s)) {
-    if (c.due && c.id) items.push({ kind: 'pay', id: c.id, sid: s.id, title: `Pagar ${s.name}`, note: c.label, amount: c.amount, date: c.due, done: c.paid });
+    if (c.due && c.id) items.push({ kind: 'pay', id: c.id, sid: s.id, title: `Pagar ${s.name}`, note: c.label, amount: c.amount, date: c.due, done: c.paid, payer: c.payer });
   }
   const months = new Map();
   for (const it of items.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || collator.compare(a.title, b.title))) {
@@ -598,7 +609,7 @@ function render() {
     const tick = EDIT
       ? `<span class="tick" role="checkbox" aria-checked="${it.done}" aria-label="${it.kind === 'pay' ? 'Pago' : 'Concluída'}" tabindex="0" data-sid="${it.sid}" ${it.kind === 'pay' ? `data-cid="${it.id}"` : 'data-task="1"'} title="${it.kind === 'pay' ? (it.done ? 'Marcar como por pagar' : 'Marcar como pago') : (it.done ? 'Marcar como por fazer' : 'Marcar como concluída')}">✓</span>`
       : '<span class="tick" aria-hidden="true">✓</span>';
-    return `<li class="task ${it.kind === 'pay' ? 'ptask' : ''} ${cls}" data-id="${it.sid}" ${EDIT ? 'role="button" tabindex="0"' : ''}>${tick}<span class="tt">${esc(it.title)}${it.note ? `<small> · ${esc(it.note)}</small>` : ''}</span>${it.amount ? `<span class="ta">${eur(it.amount)}</span>` : ''}<span class="td">${when}</span></li>`;
+    return `<li class="task ${it.kind === 'pay' ? 'ptask' : ''} ${it.payer ? 'by-' + it.payer : ''} ${cls}" ${it.payer ? `title="Paga ${it.payer === 'noiva' ? 'a noiva' : 'o noivo'}"` : ''} data-id="${it.sid}" ${EDIT ? 'role="button" tabindex="0"' : ''}>${tick}<span class="tt">${esc(it.title)}${it.note ? `<small> · ${esc(it.note)}</small>` : ''}</span>${it.amount ? `<span class="ta">${eur(it.amount)}</span>` : ''}<span class="td">${when}</span></li>`;
   };
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const thisMonth = todayStr().slice(0, 7);
@@ -621,7 +632,7 @@ function render() {
       const tick = EDIT
         ? `<span class="tick" role="checkbox" aria-checked="${c.paid}" aria-label="Pago" tabindex="0" data-sid="${s.id}" data-cid="${c.id || 'rest'}" title="${c.paid ? 'Marcar como por pagar' : 'Marcar como pago'}">✓</span>`
         : '<span class="tick" aria-hidden="true">✓</span>';
-      return `<li class="${cls}">${tick}<span class="amt">${eur(c.amount)}</span><span class="dt">${when}</span>${c.label ? `<span class="nt">${esc(c.label)}</span>` : ''}</li>`;
+      return `<li class="${cls} ${c.payer ? 'by-' + c.payer : ''}" ${c.payer ? `title="Paga ${c.payer === 'noiva' ? 'a noiva' : 'o noivo'}"` : ''}>${tick}<span class="amt">${eur(c.amount)}</span><span class="dt">${when}</span>${c.label ? `<span class="nt">${esc(c.label)}</span>` : ''}</li>`;
     }).join('');
     return `
     <article class="sup" data-id="${s.id}" ${EDIT ? 'role="button" tabindex="0" aria-label="Editar ' + esc(s.name) + '"' : ''}>
@@ -645,7 +656,7 @@ function render() {
 /* ---------- janela de edição ----------
    Nada muda até carregar em «Guardar». Cancelar, Esc ou tocar fora descartam tudo. */
 const dlg = $('#supDlg'), form = $('#supForm');
-const newRow = (c = {}) => ({ key: uid(), id: c.id || null, amount: c.amount ? moneyInput(c.amount) : '', due: c.due || '', paid: !!c.paid, label: c.label || '' });
+const newRow = (c = {}) => ({ key: uid(), id: c.id || null, amount: c.amount ? moneyInput(c.amount) : '', due: c.due || '', paid: !!c.paid, label: c.label || '', payer: c.payer || '' });
 
 function rowsTotal() {
   return ui.editing.rows.reduce((a, r) => { const v = parseMoney(r.amount); return a + (Number.isNaN(v) ? 0 : v); }, 0);
@@ -658,6 +669,12 @@ function renderRows(focusKey) {
         <label>Data<input data-f="due" type="date" value="${esc(r.due)}"></label>
       </div>
       <label class="nt">Nota<input data-f="label" maxlength="80" placeholder="Opcional. Ex.: sinal, 2.ª prestação" value="${esc(r.label)}" autocomplete="off"></label>
+      <div class="who" role="group" aria-label="Quem paga">
+        <span>Quem paga</span>
+        <button type="button" class="wbtn noiva" data-payer="noiva" aria-pressed="${r.payer === 'noiva'}">Noiva</button>
+        <button type="button" class="wbtn noivo" data-payer="noivo" aria-pressed="${r.payer === 'noivo'}">Noivo</button>
+        <em>${r.payer ? '' : 'os dois'}</em>
+      </div>
       <div class="line">
         <label class="pay"><input data-f="paid" type="checkbox" ${r.paid ? 'checked' : ''}>Pago</label>
         <button type="button" class="link" data-rm="${r.key}">Remover custo</button>
@@ -717,6 +734,14 @@ $('#costRows').addEventListener('input', (e) => {
   $('#sdTotal').textContent = eur(rowsTotal());
 });
 $('#costRows').addEventListener('click', (e) => {
+  const w = e.target.closest('[data-payer]');
+  if (w) { // escolher quem paga; voltar a tocar no escolhido desmarca (= os dois)
+    const row = w.closest('.crow'), r = ui.editing.rows.find((x) => x.key === row.dataset.key);
+    r.payer = r.payer === w.dataset.payer ? '' : w.dataset.payer;
+    for (const b of row.querySelectorAll('[data-payer]')) b.setAttribute('aria-pressed', String(b.dataset.payer === r.payer));
+    row.querySelector('.who em').textContent = r.payer ? '' : 'os dois';
+    return;
+  }
   const b = e.target.closest('[data-rm]');
   if (!b) return;
   ui.editing.rows = ui.editing.rows.filter((x) => x.key !== b.dataset.rm);
@@ -746,7 +771,7 @@ form.addEventListener('submit', (e) => {
     const amount = parseMoney(r.amount);
     if (Number.isNaN(amount) || amount <= 0) return fail(`Indique o valor do custo ${i + 1} (ex.: 350 ou 1250,50).`);
     if (r.due && !validDate(r.due)) return fail(`A data do custo ${i + 1} não é válida.`);
-    costs.push({ id: r.id || uid(), amount, due: r.due || '', paid: r.paid, label: r.label.replace(/\s+/g, ' ').trim() });
+    costs.push({ id: r.id || uid(), amount, due: r.due || '', paid: r.paid, label: r.label.replace(/\s+/g, ' ').trim(), payer: r.payer });
   }
   let s = ui.editing.id && supplier(ui.editing.id);
   if (!s) { s = { id: uid(), name, vendor: '', total: 0, payments: [] }; state.suppliers.push(s); }
