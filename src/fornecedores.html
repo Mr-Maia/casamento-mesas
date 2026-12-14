@@ -162,10 +162,17 @@
   .month { margin-top: 16px; }
   .mh { display: flex; align-items: center; gap: 8px; padding: 0 4px 6px; }
   .mh b { font: 600 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
-  .mh .chip { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); }
+  .mh .chip { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
   .mh .mp { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .mh::after { content: none; }
-  .month.now .tasks { border-color: rgba(42, 127, 121, .45); box-shadow: 0 0 0 3px rgba(42, 127, 121, .07), var(--shadow-sm); }
+  /* o mês corrente destaca-se com outra cor */
+  .month.now .mh b { color: var(--gold-deep); }
+  .mh .chip { background: var(--gold); color: #3a2c05; }
+  .month.now .tasks { background: #fbf1d6; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(195, 160, 74, .16), var(--shadow-sm); }
+  .month.now .task + .task { box-shadow: 0 -1px 0 rgba(195, 160, 74, .4); }
+  .month.now .tick { border-color: var(--gold); background: #fffdf5; }
+  .month.now .task.done .tick { background: var(--ok); border-color: var(--ok); }
+  body:not(.view) .month.now .task:hover { background: rgba(195, 160, 74, .16); }
   .month.past { opacity: .85; }
   .tasks {
     margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
@@ -192,6 +199,8 @@
   .task .ta { grid-column: 3; grid-row: 1; justify-self: end; }
   .kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--line); }
   .kind[hidden] { display: none; }
+  .kind.vswitch { margin: 0 0 14px; }
+  .kind button small { font-size: 12px; font-weight: 600; opacity: .7; }
   .kind button {
     font: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 0; cursor: pointer;
     background: transparent; color: var(--muted);
@@ -298,9 +307,13 @@
   </div>
 </header>
 <main>
-  <section class="sum" id="sum" aria-live="polite"></section>
+  <div class="kind vswitch" id="viewSwitch" role="tablist" aria-label="O que quer ver">
+    <button type="button" role="tab" data-view="tasks" aria-selected="true">Tarefas <small id="nTasks"></small></button>
+    <button type="button" role="tab" data-view="suppliers" aria-selected="false">Fornecedores <small id="nSups"></small></button>
+  </div>
+  <section class="sum" id="sum" aria-live="polite" hidden></section>
   <div id="tasks"></div>
-  <div class="list" id="list"></div>
+  <div class="list" id="list" hidden></div>
 </main>
 
 <button type="button" class="fab" id="addSup">
@@ -488,7 +501,8 @@ addEventListener('offline', () => setStatus('off'));
 
 /* ---------- utilitários ---------- */
 let state = load();
-const ui = { editing: null }; // janela aberta: { id (ou null se novo), rows: [...] }
+const ui = { editing: null, view: 'tasks' }; // editing: janela aberta { id (ou null se novo), rows: [...] }; view: tasks | suppliers
+try { if (localStorage.getItem('casamento-forn-vista') === 'suppliers') ui.view = 'suppliers'; } catch {}
 const $ = (s) => document.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -582,7 +596,6 @@ function render() {
   const thisMonth = todayStr().slice(0, 7);
   const pending = items.filter((i) => !i.done).length;
   $('#tasks').innerHTML = items.length ? `
-    <h2 class="sec">Tarefas <small>${pending} por fazer</small></h2>
     ${[...months].map(([k, list]) => {
       const toPay = list.filter((i) => i.kind === 'pay' && !i.done).reduce((a, i) => a + i.amount, 0);
       const label = k === 'sem-prazo' ? 'Sem prazo' : `${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
@@ -590,8 +603,7 @@ function render() {
         <div class="mh"><b>${label}</b>${k === thisMonth ? '<span class="chip">este mês</span>' : ''}<span class="mp">${toPay ? `a pagar ${eur(toPay)}` : ''}</span></div>
         <ul class="tasks">${list.map(rowHtml).join('')}</ul>
       </section>`;
-    }).join('')}
-    ${sups.length ? '<h2 class="sec">Fornecedores</h2>' : ''}` : '';
+    }).join('')}` : `<p class="empty">${EDIT ? 'Ainda não há tarefas. Carregue em «Adicionar».' : 'Ainda não há tarefas.'}</p>`;
   $('#list').innerHTML = sups.length ? sups.map((s) => {
     const costs = costsOf(s), p = paidOf(s), t = totalOf(s);
     const rows = costs.map((c) => {
@@ -609,7 +621,13 @@ function render() {
       ${costs.length ? `<ul class="costs">${rows}</ul>` : '<p class="none">Ainda sem custos</p>'}
       ${costs.length > 1 || (costs.length && p) ? `<span class="sumfoot"><span>Pago <b class="ok">${eur(p)}</b></span><span>Falta <b>${eur(Math.max(0, t - p))}</b></span></span>` : ''}
     </article>`;
-  }).join('') : (tasks.length ? '' : `<p class="empty" style="grid-column:1/-1">${EDIT ? 'Ainda não há nada. Carregue em «Adicionar» para criar um fornecedor ou uma tarefa.' : 'Ainda não há nada.'}</p>`);
+  }).join('') : `<p class="empty" style="grid-column:1/-1">${EDIT ? 'Ainda não há fornecedores. Carregue em «Adicionar».' : 'Ainda não há fornecedores.'}</p>`;
+  // vista: tarefas (por mês, com os «Pagar X») ou fornecedores (com o resumo dos custos)
+  $('#nTasks').textContent = pending ? `(${pending})` : '';
+  $('#nSups').textContent = sups.length ? `(${sups.length})` : '';
+  for (const b of $('#viewSwitch').children) b.setAttribute('aria-selected', String(b.dataset.view === ui.view));
+  $('#tasks').hidden = ui.view !== 'tasks';
+  $('#sum').hidden = $('#list').hidden = ui.view !== 'suppliers';
   // sugestões de tipo para o campo do pop-up
   const common = ['Espaço / Quinta', 'Catering', 'Fotógrafo', 'Vídeo', 'Música / DJ', 'Flores e decoração', 'Bolo', 'Vestido', 'Fato', 'Alianças', 'Convites', 'Transporte', 'Maquilhagem e cabelo', 'Lembranças'];
   const used = new Set(state.suppliers.map((s) => s.name.toLowerCase()));
@@ -653,7 +671,7 @@ function setKind(kind) {
 function openSupplier(id) {
   const s = id ? supplier(id) : null;
   if (id && !s) return;
-  const kind = !s || isTask(s) ? 'task' : 'supplier'; // ao adicionar, começa em «Tarefa» (há o seletor para «Fornecedor»)
+  const kind = s ? (isTask(s) ? 'task' : 'supplier') : (ui.view === 'suppliers' ? 'supplier' : 'task'); // ao adicionar, começa no tipo que se está a ver (há o seletor para trocar)
   ui.editing = { id: id || null, kind, rows: (s && kind === 'supplier' ? costsOf(s) : [{}]).map(newRow) };
   $('#sdRemove').hidden = !s;
   form.name.value = s && kind === 'supplier' ? s.name : '';
@@ -743,6 +761,14 @@ $('#sdRemove').addEventListener('click', () => {
 });
 form.addEventListener('input', () => { $('#sdErr').textContent = ''; });
 $('#addSup').addEventListener('click', () => openSupplier(null));
+$('#viewSwitch').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view]');
+  if (!b || b.dataset.view === ui.view) return;
+  ui.view = b.dataset.view;
+  try { localStorage.setItem('casamento-forn-vista', ui.view); } catch {}
+  render();
+  scrollTo({ top: 0 });
+});
 /* tocar na bolinha de uma tarefa marca-a como concluída (ou volta a por fazer) */
 function toggleDone(sid) {
   const t = supplier(sid);
