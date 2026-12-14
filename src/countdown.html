@@ -28,6 +28,7 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  :root { --bar: 46px; --u: calc((100dvh - var(--bar)) / 100); } /* 1% da altura que sobra depois do cabeçalho */
   html, body { height: 100%; }
   body {
     margin: 0;
@@ -51,11 +52,11 @@
     letter-spacing: .08em; text-transform: uppercase;
   }
   nav a:hover { color: var(--accent); }
-  main { flex: 1; min-height: 0; display: grid; place-items: center; align-content: center; gap: clamp(8px, 2dvh, 22px); padding: clamp(8px, 2dvh, 16px) 16px clamp(10px, 3dvh, 32px); }
+  main { flex: 1; min-height: 0; display: grid; place-items: center; align-content: center; gap: clamp(8px, calc(2 * var(--u)), 22px); padding: clamp(8px, calc(2 * var(--u)), 16px) 16px clamp(10px, calc(3 * var(--u)), 32px); }
   .card {
     width: min(560px, 100%); text-align: center;
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: clamp(14px, 4dvh, 44px) 28px clamp(14px, 3.5dvh, 40px); box-shadow: var(--shadow-lg); position: relative;
+    padding: clamp(14px, calc(4 * var(--u)), 44px) 28px clamp(14px, calc(3.5 * var(--u)), 40px); box-shadow: var(--shadow-lg); position: relative;
   }
   .card::before {
     content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
@@ -63,26 +64,26 @@
     background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--gold) 50%, var(--pink) 80%, transparent);
   }
   .mono {
-    width: clamp(30px, 6dvh, 52px); height: clamp(30px, 6dvh, 52px); border-radius: 50%; margin: 0 auto clamp(6px, 1.6dvh, 18px);
+    width: clamp(30px, calc(6 * var(--u)), 52px); height: clamp(30px, calc(6 * var(--u)), 52px); border-radius: 50%; margin: 0 auto clamp(6px, calc(1.6 * var(--u)), 18px);
     display: grid; place-items: center; color: var(--gold-deep);
     background: radial-gradient(circle at 35% 30%, #fff, var(--gold-soft));
     border: 1px solid var(--gold); box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(195, 160, 74, .35);
   }
-  h1 { font: 600 clamp(22px, 3.6dvh, 32px)/1.1 var(--serif); margin: 0; letter-spacing: .01em; }
+  h1 { font: 600 clamp(22px, calc(3.6 * var(--u)), 32px)/1.1 var(--serif); margin: 0; letter-spacing: .01em; }
   h1 em { font-style: italic; color: var(--accent); font-weight: 500; }
   .eyebrow { margin: 6px 0 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
-  .units { margin: clamp(8px, 2.6dvh, 30px) 0 0; display: flex; justify-content: center; align-items: flex-start; gap: 18px 36px; flex-wrap: wrap; }
+  .units { margin: clamp(8px, calc(2.6 * var(--u)), 30px) 0 0; display: flex; justify-content: center; align-items: flex-start; gap: 18px 36px; flex-wrap: wrap; }
   .unit { min-width: 0; }
   .num {
-    margin: 0; font: 600 clamp(44px, min(20vw, 13dvh), 120px)/1 var(--serif);
+    margin: 0; font: 600 clamp(44px, min(20vw, calc(13 * var(--u))), 120px)/1 var(--serif);
     font-variant-numeric: lining-nums; color: var(--accent-deep);
   }
-  .unit .label { margin: 2px 0 0; font: italic 500 clamp(16px, 2.8dvh, 26px)/1.2 var(--serif); color: var(--gold-deep); }
-  .sub { margin: clamp(6px, 2dvh, 22px) 0 0; font: italic 500 clamp(15px, 2.4dvh, 22px)/1.2 var(--serif); color: var(--gold-deep); }
+  .unit .label { margin: 2px 0 0; font: italic 500 clamp(16px, calc(2.8 * var(--u)), 26px)/1.2 var(--serif); color: var(--gold-deep); }
+  .sub { margin: clamp(6px, calc(2 * var(--u)), 22px) 0 0; font: italic 500 clamp(15px, calc(2.4 * var(--u)), 22px)/1.2 var(--serif); color: var(--gold-deep); }
   .total { margin: 6px 0 0; font-size: 13px; letter-spacing: .06em; color: var(--muted); }
   .big { margin: 30px 0 0; font: 600 72px/1 var(--serif); color: var(--accent-deep); }
   .label { margin: 4px 0 0; font: italic 500 26px/1.2 var(--serif); color: var(--gold-deep); }
-  .date { margin: clamp(8px, 2.6dvh, 26px) 0 0; font-size: 13px; letter-spacing: .06em; color: var(--muted); }
+  .date { margin: clamp(8px, calc(2.6 * var(--u)), 26px) 0 0; font-size: 13px; letter-spacing: .06em; color: var(--muted); }
   .date b { color: var(--ink); font-weight: 600; }
   /* paleta do casamento: duas linhas, cada uma com um dos tons quentes */
   .palette { width: min(560px, 100%); display: grid; gap: 12px; }
@@ -91,16 +92,34 @@
     margin: 0; overflow: hidden; border-radius: 12px; background: #fff;
     border: 1px solid var(--line); box-shadow: var(--shadow-sm, 0 1px 2px rgba(74, 52, 40, .08));
   }
-  .chip i { display: block; height: clamp(18px, 6dvh, 76px); background: var(--c); }
+  .chip i { display: block; height: clamp(18px, calc(6 * var(--u)), 76px); background: var(--c); }
   .chip figcaption { padding: 8px 10px 9px; line-height: 1.25; }
   .chip b { display: block; font-size: 13px; font-weight: 600; }
   .chip small { font-size: 11px; letter-spacing: .08em; color: var(--muted); }
   @media (max-width: 420px) { .chip figcaption { padding: 6px 8px 7px; } }
   @media (max-height: 700px) { .chip figcaption { padding: 4px 10px 5px; } .chip small { display: none; } }
-  .share { position: fixed; top: 10px; right: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 14px; cursor: pointer;
-    font: 600 12px var(--sans); color: var(--accent-deep); background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(74, 52, 40, .08); }
-  .share:hover { border-color: var(--accent); background: var(--accent-soft); }
-  @media (max-width: 640px) { .share .tx { display: none; } .share { padding: 7px 10px; } }
+  /* cabeçalho: modo à esquerda, botões à direita */
+  .bar {
+    position: relative; flex: none; height: var(--bar); display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    background: rgba(255, 253, 249, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+  }
+  .bar::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; opacity: .7;
+    background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--gold) 50%, var(--pink) 80%, transparent);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 14px; cursor: pointer; white-space: nowrap;
+    font: 600 12px var(--sans); color: var(--muted); background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(74, 52, 40, .08);
+  }
+  .pill.mode { cursor: default; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-deep); background: var(--gold-soft); border-color: rgba(195, 160, 74, .45); box-shadow: none; }
+  .pill.share { color: var(--accent-deep); margin-left: auto; }
+  .pill.share:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .pill.account { margin-left: auto; }
+  .pill.share:not([hidden]) ~ .pill.account { margin-left: 0; }
+  .pill.account:hover { border-color: var(--danger); color: var(--danger); }
+  .pill.account.guest { color: #fff; background: var(--accent); border-color: var(--accent-deep); }
+  .pill.account.guest:hover { background: var(--accent-deep); color: #fff; border-color: var(--accent-deep); }
+  @media (max-width: 640px) { .pill.share .tx, .pill.account .tx { display: none; } .pill.share, .pill.account { padding: 6px 10px; } .pill.account.guest .tx { display: inline; } .pill.account.guest { padding: 6px 14px; } }
   /* dentro da app (iframe) a navegação é da app, não da página */
   .embedded .nav, .embedded .foot, .embedded body > nav { display: none !important; }
 </style>
@@ -109,7 +128,11 @@
 </head>
 <body>
 <nav><a href="/">&larr; Voltar à app</a></nav>
-<button type="button" class="share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
+<header class="bar">
+  <span class="pill mode" id="mode"></span>
+  <button type="button" class="pill share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
+  <button type="button" class="pill account" id="account" hidden title="Terminar sessão" aria-label="Terminar sessão"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span class="tx">Sair</span></button>
+</header>
 <main>
   <section class="card" aria-live="polite">
     <div class="mono" aria-hidden="true">
@@ -147,7 +170,30 @@ async function shareView(btn) {
   } catch { prompt('Link de leitura (só para consultar):', url); }
 }
 </script>
-<script>if (/(^|[?&])edit\b/.test(location.search)) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }</script>
+<script type="module">
+import { currentUser, isEditor } from '/auth.js';
+
+/* Só se entra com sessão iniciada (conta Google ou convidado). Sem sessão, ou fora da app, volta à porta de entrada. */
+const user = await currentUser();
+if (!user || self === top) { (self === top ? location : top.location).replace('/'); await new Promise(() => {}); }
+const viewOnly = (() => { try { return top.location.pathname === '/ver'; } catch { return false; } })();
+const canEdit = isEditor(user) && !viewOnly;
+document.getElementById('mode').textContent = canEdit ? 'Modo edição' : 'Só visualização';
+if (canEdit) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }
+{
+  const b = document.getElementById('account');
+  b.hidden = false;
+  if (user.isAnonymous) { // convidado: leva à porta de entrada para iniciar sessão com a conta Google
+    b.classList.add('guest');
+    b.querySelector('.tx').textContent = 'Entrar';
+    b.title = 'Entrar com uma conta Google (para poder editar)';
+    b.onclick = () => top.postMessage({ casamento: 'signin' }, location.origin);
+  } else {
+    b.title = `Terminar sessão (${user.email})`;
+    b.onclick = () => { if (confirm(`Terminar a sessão de ${user.email}?`)) top.postMessage({ casamento: 'signout' }, location.origin); };
+  }
+}
+</script>
 <script>
 // Dia do casamento (mês 0-based). Conta dias de calendário no fuso do visitante,
 // por isso o número muda à meia-noite e não é afetado por mudanças de hora.
