@@ -156,7 +156,37 @@
   .sup .sumfoot .ok { color: var(--ok); }
   .empty { text-align: center; color: var(--muted); padding: 40px 12px; font: italic 18px/1.4 var(--serif); }
 
-  /* botão «Adicionar fornecedor» */
+  /* tarefas */
+  .sec { display: flex; align-items: baseline; gap: 8px; margin: 22px 2px 0; font: 600 20px/1.2 var(--serif); }
+  .sec small { font: 500 12px var(--sans); color: var(--muted); }
+  .tasks {
+    margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 4px 6px; list-style: none; display: grid;
+  }
+  .task { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; padding: 10px 10px; border-radius: 12px; cursor: default; }
+  .task + .task { box-shadow: 0 -1px 0 var(--line); }
+  body:not(.view) .task { cursor: pointer; }
+  body:not(.view) .task:hover { background: var(--accent-soft); box-shadow: none; }
+  body:not(.view) .task:hover + .task { box-shadow: none; }
+  .task .tt { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .task .td { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+  .task .td em { font-style: normal; font-weight: 600; margin-left: 4px; }
+  .task.late .td em { color: var(--danger); }
+  .task.soon .td em { color: var(--gold-deep); }
+  .task.done .tt { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(138, 123, 127, .5); }
+  .task.done .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .task .tick { grid-row: 1 / span 2; }
+  .kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--line); }
+  .kind[hidden] { display: none; }
+  .kind button {
+    font: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 0; cursor: pointer;
+    background: transparent; color: var(--muted);
+  }
+  .kind button[aria-selected=true] { background: var(--card); color: var(--accent-deep); box-shadow: var(--shadow-sm); }
+  .fields { display: grid; gap: 14px; }
+  .fields[hidden] { display: none; }
+
+  /* botão «Adicionar» */
   .fab {
     position: fixed; right: 18px; bottom: 18px; z-index: 10; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
     display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px 13px 16px; border-radius: 999px;
@@ -251,25 +281,41 @@
 </header>
 <main>
   <section class="sum" id="sum" aria-live="polite"></section>
+  <div id="tasks"></div>
   <div class="list" id="list"></div>
 </main>
 
 <button type="button" class="fab" id="addSup">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-  Adicionar fornecedor
+  Adicionar
 </button>
 
 <dialog id="supDlg" aria-labelledby="sdTitle">
   <form id="supForm" novalidate autocomplete="off">
     <h4 id="sdTitle" tabindex="-1" autofocus>Novo fornecedor</h4>
-    <label class="f">Tipo de fornecedor
-      <input name="name" maxlength="60" list="types" placeholder="Ex.: Fotógrafo" autocomplete="off">
-      <datalist id="types"></datalist>
-    </label>
-    <div class="costhead"><b>Custos</b><span>um por pagamento</span></div>
-    <div id="costRows"></div>
-    <button type="button" class="btn ghost" id="addCost">+ Adicionar custo</button>
-    <div class="sdtotal"><span>Total</span><b id="sdTotal">0 €</b></div>
+    <div class="kind" id="kindSwitch" role="tablist" aria-label="O que quer adicionar">
+      <button type="button" role="tab" data-kind="supplier" aria-selected="true">Fornecedor</button>
+      <button type="button" role="tab" data-kind="task" aria-selected="false">Tarefa</button>
+    </div>
+    <div id="supFields" class="fields">
+      <label class="f">Tipo de fornecedor
+        <input name="name" maxlength="60" list="types" placeholder="Ex.: Fotógrafo" autocomplete="off">
+        <datalist id="types"></datalist>
+      </label>
+      <div class="costhead"><b>Custos</b><span>um por pagamento</span></div>
+      <div id="costRows"></div>
+      <button type="button" class="btn ghost" id="addCost">+ Adicionar custo</button>
+      <div class="sdtotal"><span>Total</span><b id="sdTotal">0 €</b></div>
+    </div>
+    <div id="taskFields" class="fields" hidden>
+      <label class="f">Tarefa
+        <input name="tname" maxlength="80" placeholder="Ex.: Marcar a prova do menu" autocomplete="off">
+      </label>
+      <label class="f">Prazo
+        <input name="tdue" type="date">
+      </label>
+      <label class="pay"><input name="tdone" type="checkbox">Concluída</label>
+    </div>
     <p id="sdErr" role="alert"></p>
     <div class="actions">
       <button type="button" class="btn danger" id="sdRemove">Remover</button>
@@ -433,6 +479,10 @@ function relative(d) {
    Um fornecedor = um tipo (name) + vários custos (payments: valor, data, pago). O total é a soma dos custos.
    Dados antigos podem ter um total maior do que a soma dos pagamentos: a diferença aparece como um custo sem data. */
 const supplier = (id) => state.suppliers.find((s) => s.id === id);
+// tarefa = título + prazo, sem custos (os dados antigos «por começar, com prazo» também contam como tarefas)
+const isTask = (s) => !!s.todo && !(s.payments || []).length && !(s.total > 0);
+const taskRank = (s) => (s.done ? 2 : s.deadline ? 0 : 1);
+const byTask = (a, b) => taskRank(a) - taskRank(b) || (a.deadline || '').localeCompare(b.deadline || '') || collator.compare(a.name, b.name);
 const sumOf = (s) => (s.payments || []).reduce((a, p) => a + p.amount, 0);
 const totalOf = (s) => Math.max(s.total || 0, sumOf(s));
 const paidOf = (s) => (s.payments || []).reduce((a, p) => a + (p.paid ? p.amount : 0), 0);
@@ -449,7 +499,8 @@ const byNext = (a, b) => rank(a) - rank(b) || (rank(a) === 0 ? nextDue(a).locale
 
 /* ---------- ecrã ---------- */
 function render() {
-  const sups = state.suppliers.slice().sort(byNext);
+  const tasks = state.suppliers.filter(isTask).sort(byTask);
+  const sups = state.suppliers.filter((s) => !isTask(s)).sort(byNext);
   const total = sups.reduce((a, s) => a + totalOf(s), 0);
   const paid = sups.reduce((a, s) => a + paidOf(s), 0);
   const left = total - paid, pct = total ? Math.round((paid / total) * 100) : 0;
@@ -460,6 +511,18 @@ function render() {
       <div class="left ${left <= 0 && total > 0 ? 'zero' : ''}"><span class="lbl">Por pagar</span><b>${eur(Math.max(0, left))}</b></div>
     </div>
     <div class="bar ${total && left <= 0 ? 'done' : ''}" role="img" aria-label="${pct}% pago"><span style="width:${pct}%"></span></div>`;
+  $('#tasks').innerHTML = tasks.length ? `
+    <h2 class="sec">Tarefas <small>${tasks.filter((t) => !t.done).length} por fazer</small></h2>
+    <ul class="tasks">${tasks.map((t) => {
+      const d = t.deadline ? daysUntil(t.deadline) : null;
+      const cls = t.done ? 'done' : d !== null && d < 0 ? 'late' : d !== null && d <= 7 ? 'soon' : '';
+      const when = t.deadline ? `${fmtDate(t.deadline)}${t.done ? '' : `<em>${relative(d)}</em>`}` : 'sem prazo';
+      const tick = EDIT
+        ? `<span class="tick" role="checkbox" aria-checked="${!!t.done}" aria-label="Concluída" tabindex="0" data-sid="${t.id}" data-task="1" title="${t.done ? 'Marcar como por fazer' : 'Marcar como concluída'}">✓</span>`
+        : '<span class="tick" aria-hidden="true">✓</span>';
+      return `<li class="task ${cls}" data-id="${t.id}" ${EDIT ? 'role="button" tabindex="0"' : ''}>${tick}<span class="tt">${esc(t.name)}</span><span class="td">${when}</span></li>`;
+    }).join('')}</ul>
+    ${sups.length ? '<h2 class="sec">Fornecedores</h2>' : ''}` : '';
   $('#list').innerHTML = sups.length ? sups.map((s) => {
     const costs = costsOf(s), p = paidOf(s), t = totalOf(s);
     const rows = costs.map((c) => {
@@ -477,7 +540,7 @@ function render() {
       ${costs.length ? `<ul class="costs">${rows}</ul>` : '<p class="none">Ainda sem custos</p>'}
       ${costs.length > 1 || (costs.length && p) ? `<span class="sumfoot"><span>Pago <b class="ok">${eur(p)}</b></span><span>Falta <b>${eur(Math.max(0, t - p))}</b></span></span>` : ''}
     </article>`;
-  }).join('') : `<p class="empty" style="grid-column:1/-1">${EDIT ? 'Ainda não há fornecedores. Carregue em «Adicionar fornecedor».' : 'Ainda não há fornecedores.'}</p>`;
+  }).join('') : (tasks.length ? '' : `<p class="empty" style="grid-column:1/-1">${EDIT ? 'Ainda não há nada. Carregue em «Adicionar» para criar um fornecedor ou uma tarefa.' : 'Ainda não há nada.'}</p>`);
   // sugestões de tipo para o campo do pop-up
   const common = ['Espaço / Quinta', 'Catering', 'Fotógrafo', 'Vídeo', 'Música / DJ', 'Flores e decoração', 'Bolo', 'Vestido', 'Fato', 'Alianças', 'Convites', 'Transporte', 'Maquilhagem e cabelo', 'Lembranças'];
   const used = new Set(state.suppliers.map((s) => s.name.toLowerCase()));
@@ -508,17 +571,34 @@ function renderRows(focusKey) {
   $('#sdTotal').textContent = eur(rowsTotal());
   if (focusKey) $(`.crow[data-key="${focusKey}"] [data-f=amount]`)?.focus();
 }
+function setKind(kind) {
+  ui.editing.kind = kind;
+  const task = kind === 'task', isNew = !ui.editing.id;
+  $('#supFields').hidden = task;
+  $('#taskFields').hidden = !task;
+  $('#kindSwitch').hidden = !isNew; // o tipo só se escolhe ao criar
+  for (const b of $('#kindSwitch').children) b.setAttribute('aria-selected', String(b.dataset.kind === kind));
+  $('#sdTitle').textContent = isNew ? (task ? 'Nova tarefa' : 'Novo fornecedor') : task ? 'Editar tarefa' : 'Editar fornecedor';
+  $('#sdErr').textContent = '';
+}
 function openSupplier(id) {
   const s = id ? supplier(id) : null;
   if (id && !s) return;
-  ui.editing = { id: id || null, rows: (s ? costsOf(s) : [{}]).map(newRow) };
-  $('#sdTitle').textContent = s ? 'Editar fornecedor' : 'Novo fornecedor';
+  const kind = s && isTask(s) ? 'task' : 'supplier';
+  ui.editing = { id: id || null, kind, rows: (s && kind === 'supplier' ? costsOf(s) : [{}]).map(newRow) };
   $('#sdRemove').hidden = !s;
-  form.name.value = s ? s.name : '';
-  $('#sdErr').textContent = '';
+  form.name.value = s && kind === 'supplier' ? s.name : '';
+  form.tname.value = s && kind === 'task' ? s.name : '';
+  form.tdue.value = s && kind === 'task' ? s.deadline || '' : '';
+  form.tdone.checked = !!(s && kind === 'task' && s.done);
+  setKind(kind);
   renderRows();
   dlg.showModal(); // o foco vai para o título (autofocus): nada fica selecionado nem abre o teclado até tocar num campo
 }
+$('#kindSwitch').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-kind]');
+  if (b && ui.editing && !ui.editing.id) setKind(b.dataset.kind);
+});
 const closeDlg = () => { if (dlg.open) dlg.close(); };
 dlg.addEventListener('close', () => { ui.editing = null; render(); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(); }); // tocar fora = cancelar
@@ -547,6 +627,18 @@ $('#costRows').addEventListener('click', (e) => {
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const fail = (m) => { $('#sdErr').textContent = m; };
+  if (ui.editing.kind === 'task') {
+    const title = form.tname.value.replace(/\s+/g, ' ').trim();
+    if (!title) return fail('Indique o título da tarefa.');
+    if (form.tdue.value && !validDate(form.tdue.value)) return fail('O prazo não é válido.');
+    let t = ui.editing.id && supplier(ui.editing.id);
+    if (!t) { t = { id: uid(), vendor: '', total: 0, payments: [] }; state.suppliers.push(t); }
+    Object.assign(t, { name: title, todo: true, deadline: form.tdue.value || '', done: form.tdone.checked });
+    closeDlg();
+    save();
+    render();
+    return;
+  }
   const name = form.name.value.replace(/\s+/g, ' ').trim();
   if (!name) return fail('Indique o tipo de fornecedor.');
   const costs = [];
@@ -578,6 +670,14 @@ $('#sdRemove').addEventListener('click', () => {
 });
 form.addEventListener('input', () => { $('#sdErr').textContent = ''; });
 $('#addSup').addEventListener('click', () => openSupplier(null));
+/* tocar na bolinha de uma tarefa marca-a como concluída (ou volta a por fazer) */
+function toggleDone(sid) {
+  const t = supplier(sid);
+  if (!t) return;
+  t.done = !t.done;
+  save();
+  render();
+}
 /* tocar na bolinha de um custo marca-o como pago (ou volta a «por pagar») sem abrir a janela */
 function togglePaid(sid, cid) {
   const s = supplier(sid);
@@ -597,9 +697,23 @@ function togglePaid(sid, cid) {
 $('#list').addEventListener('click', (e) => {
   if (!EDIT) return;
   const t = e.target.closest('.tick[data-sid]');
-  if (t) { togglePaid(t.dataset.sid, t.dataset.cid); return; }
-  const c = e.target.closest('.sup');
+  if (t) { if (t.dataset.task) toggleDone(t.dataset.sid); else togglePaid(t.dataset.sid, t.dataset.cid); return; }
+  const c = e.target.closest('.sup, .task');
   if (c) openSupplier(c.dataset.id);
+});
+$('#tasks').addEventListener('click', (e) => {
+  if (!EDIT) return;
+  const t = e.target.closest('.tick[data-task]');
+  if (t) { toggleDone(t.dataset.sid); return; }
+  const c = e.target.closest('.task');
+  if (c) openSupplier(c.dataset.id);
+});
+$('#tasks').addEventListener('keydown', (e) => {
+  if (!EDIT || (e.key !== 'Enter' && e.key !== ' ')) return;
+  const t = e.target.closest('.tick[data-task]');
+  if (t) { e.preventDefault(); toggleDone(t.dataset.sid); return; }
+  const c = e.target.closest('.task');
+  if (c) { e.preventDefault(); openSupplier(c.dataset.id); }
 });
 $('#list').addEventListener('keydown', (e) => {
   if (!EDIT || (e.key !== 'Enter' && e.key !== ' ')) return;

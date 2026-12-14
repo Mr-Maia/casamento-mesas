@@ -27,6 +27,7 @@
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; }
   body {
     margin: 0;
@@ -177,11 +178,11 @@ function render() {
   if (total > 0) {
     const unit = (n, one, many) => `<div class="unit"><p class="num">${n}</p><p class="label">${n === 1 ? one : many}</p></div>`;
     out.innerHTML = '<div class="units">'
-      + (days || !months ? unit(days, 'dia', 'dias') : '')
       + (months ? unit(months, 'mês', 'meses') : '')
+      + (days || !months ? unit(days, 'dia', 'dias') : '')
       + '</div><p class="sub">para o grande dia</p>'
       + (months ? `<p class="total">${plural(total, 'dia', 'dias')} no total</p>` : '');
-    const parts = [(days || !months) && plural(days, 'dia', 'dias'), months && plural(months, 'mês', 'meses')];
+    const parts = [months && plural(months, 'mês', 'meses'), (days || !months) && plural(days, 'dia', 'dias')];
     document.title = `Faltam ${parts.filter(Boolean).join(' e ')} – Casamento`;
   } else {
     out.innerHTML = total === 0
