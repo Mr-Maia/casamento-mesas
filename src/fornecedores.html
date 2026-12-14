@@ -101,338 +101,133 @@
   main { max-width: 1180px; margin: 0 auto; padding: 18px 18px 120px; }
 
   /* resumo */
-  .hero {
-    position: relative; overflow: hidden;
-    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px 32px; align-items: center;
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 20px 24px; box-shadow: var(--shadow);
+  .sum {
+    position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 22px 16px; box-shadow: var(--shadow);
   }
-  .hero::before {
+  .sum::before {
     content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
     background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--gold) 50%, var(--pink) 80%, transparent);
   }
+  .sum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .lbl { display: block; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .h-big { display: block; margin-top: 2px; font: 600 44px/1.05 var(--serif); font-variant-numeric: lining-nums; color: var(--danger); overflow-wrap: anywhere; }
-  .h-big.zero { color: var(--ok); }
-  .hero .bar { margin: 10px 0 8px; }
-  .h-row { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px; color: var(--muted); }
-  .h-row b { color: var(--ink); font-weight: 600; }
-  .h-row .ok { color: var(--ok); }
-  .h-next { display: flex; flex-direction: column; gap: 4px; padding-left: 32px; border-left: 1px dashed var(--line-strong); min-width: 0; }
-  .nx { display: flex; align-items: center; gap: 12px; }
-  .nx > div { flex: 1; min-width: 0; }
-  .nx b { display: block; font: 600 30px/1.1 var(--serif); font-variant-numeric: lining-nums; color: var(--accent-deep); }
-  .nx span { display: block; font-size: 13px; overflow-wrap: anywhere; }
-  .nx em { display: block; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--accent-deep); }
-  .nx.soon b, .nx.soon em { color: var(--gold-deep); }
-  .nx.late b, .nx.late em { color: var(--danger); }
-  .h-none { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-  .bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .sum b { display: block; margin-top: 2px; font: 600 clamp(22px, 6.2vw, 36px)/1.1 var(--serif); font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+  .sum .left b { color: var(--danger); }
+  .sum .left.zero b { color: var(--ok); }
+  .sum .paid b { color: var(--ok); }
+  .bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 12px; }
   .bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold), var(--pink)); transition: width .4s ease; }
   .bar.done span { background: linear-gradient(90deg, var(--ok), #5fb08c); }
 
-  /* separadores (só no telemóvel) */
-  .tabs { display: none; }
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; margin-top: 20px; align-items: start; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 16px 18px; box-shadow: var(--shadow);
+  /* fornecedores */
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 16px; }
+  .sup {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px; color: inherit;
+    cursor: default; transition: border-color .15s, box-shadow .15s, transform .12s;
   }
-  h2 {
-    margin: 0; display: flex; align-items: center; gap: 8px;
-    font: 600 22px/1.2 var(--serif); color: var(--ink); letter-spacing: .01em;
-  }
-  h2 svg { color: var(--gold); flex: none; }
-  h2 .count {
-    font: 600 11px/1 var(--sans); color: var(--accent); background: var(--accent-soft);
-    padding: 4px 9px; border-radius: 999px; letter-spacing: .02em;
-  }
-
-  /* rubricas */
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px; }
-  .toolbar .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
-  .chip {
-    cursor: pointer; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; flex: none;
-    padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink);
-    font-size: 13px; font-weight: 500; transition: background .15s, color .15s, border-color .15s;
-  }
-  .chip i { font-style: normal; font-weight: 600; font-size: 11px; color: var(--muted); }
-  .chip:hover { border-color: var(--accent); }
-  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 8px -3px rgba(42, 127, 121, .6); }
-  .chip.active i { color: rgba(255, 255, 255, .85); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; align-items: start; }
-  .sup { display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 3px solid var(--gold); padding-bottom: 14px; }
-  .sup.done { border-top-color: var(--ok); }
-  .sup.todo { border-top-color: #9a82b8; }
-  .sup-top { display: flex; align-items: flex-start; gap: 6px; }
-  .sup-title { flex: 1; min-width: 0; cursor: pointer; padding: 2px 0; }
-  .sup.todo .sup-title { cursor: default; }
-  .sup h3 { margin: 0; font: 600 22px/1.15 var(--serif); overflow-wrap: anywhere; }
-  .tag {
-    display: inline-block; margin: 5px 4px 0 0; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
-    color: var(--gold-deep); background: var(--gold-soft); border: 1px solid rgba(195, 160, 74, .4);
-  }
-  .tag.todo { color: var(--lilac); background: var(--lilac-soft); border-color: rgba(154, 130, 184, .55); font-weight: 600; }
-  .nextline { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: var(--accent-soft); color: var(--accent-deep); }
-  .nextline b { font-weight: 600; margin-right: 4px; }
-  .nextline.soon { background: var(--gold-soft); color: var(--gold-deep); }
-  .nextline.late { background: var(--pink-soft); color: var(--danger); }
-  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .figs div { min-width: 0; }
-  .figs small { display: block; font-size: 10.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .figs b { display: block; font: 600 21px/1.2 var(--serif); font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
-  .figs .p b { color: var(--ok); }
-  .figs .r b { color: var(--danger); }
-  .figs .r.zero b { color: var(--muted); }
-  .hint { margin: 0; font-size: 12px; color: var(--muted); }
-  .hint.warn { color: var(--gold-deep); }
-  .notes { margin: 0; font-size: 13px; color: var(--muted); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .paytoggle {
-    display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 6px 4px 6px 2px;
-    border: 0; border-top: 1px dashed var(--line-strong); background: none; color: var(--accent-deep); font-size: 13.5px; font-weight: 600; cursor: pointer;
-  }
-  .paytoggle svg { transition: transform .2s; }
-  .sup.open .paytoggle svg { transform: rotate(180deg); }
-  ul.pays { list-style: none; margin: 0; padding: 0; }
-  .pay { display: flex; align-items: center; gap: 4px; }
-  .pay + .pay { border-top: 1px solid var(--line); }
-  .pay .body {
-    flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 8px; margin: 0 -4px 0 0;
-    border: 0; background: none; color: inherit; border-radius: 10px; cursor: default; min-height: 52px;
-  }
-  button.body { cursor: pointer; }
-  button.body:active { background: var(--bg); }
-  .pay .what { flex: 1; min-width: 0; }
-  .pay .what b { display: block; font-weight: 500; overflow-wrap: anywhere; }
-  .pay .what small { display: block; font-size: 12px; color: var(--muted); }
-  .pay .amt { font-weight: 600; font-variant-numeric: lining-nums; white-space: nowrap; }
-  .pay.paid .what b { color: var(--muted); }
-  .pay.paid .amt { color: var(--ok); }
-  .pay.late .what small { color: var(--danger); font-weight: 600; }
-  .pay.soon .what small { color: var(--gold-deep); font-weight: 600; }
+  body:not(.view) .sup { cursor: pointer; }
+  body:not(.view) .sup:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  body:not(.view) .sup:active { transform: scale(.995); }
+  .sup .row1 { display: flex; align-items: baseline; gap: 10px; }
+  .sup .nm { margin: 0; flex: 1; min-width: 0; font: 600 20px/1.2 var(--serif); overflow-wrap: anywhere; }
+  .sup .tot { font: 600 20px/1.2 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; }
+  .costs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .costs li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 14px; }
+  .costs .nt { flex-basis: 100%; margin-left: 30px; font-size: 12.5px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
   .tick {
-    flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
-    border: 0; background: none; color: transparent; padding: 0; position: relative;
+    flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+    border: 1.5px solid var(--line-strong); color: transparent; font-size: 12px; font-weight: 700;
   }
-  .tick::before {
-    content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1.8px solid var(--line-strong); background: #fff;
-    transition: background .15s, border-color .15s;
-  }
-  .tick svg { position: relative; }
-  button.tick { cursor: pointer; }
-  button.tick:hover::before { border-color: var(--ok); }
-  button.tick:hover { color: rgba(63, 143, 110, .5); }
-  .tick.on { color: #fff; }
-  .tick.on::before { background: var(--ok); border-color: var(--ok); }
-  .empty { text-align: center; padding: 30px 16px; }
-  .empty p { margin: 0 0 14px; font: italic 19px/1.4 var(--serif); color: var(--muted); }
-  .empty .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .none { margin: 0; padding: 4px 0 2px; font-size: 13px; color: var(--muted); }
+  .costs li.paid .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+  body:not(.view) .tick { position: relative; cursor: pointer; }
+  body:not(.view) .tick::after { content: ''; position: absolute; inset: -9px; } /* alvo de toque maior que a bolinha */
+  body:not(.view) .costs li:not(.paid) .tick:hover { border-color: var(--ok); }
+  .costs .amt { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 4.5em; }
+  .costs .dt { color: var(--muted); font-size: 13px; }
+  .costs .dt em { font-style: normal; font-weight: 600; margin-left: 4px; }
+  .costs li.paid .amt, .costs li.paid .dt { color: var(--muted); }
+  .costs li.paid .amt { text-decoration: line-through; text-decoration-color: rgba(138, 123, 127, .5); }
+  .costs li.late .dt em { color: var(--danger); }
+  .costs li.soon .dt em { color: var(--gold-deep); }
+  .sup .none { margin: 0; color: var(--muted); font-size: 13px; font-style: italic; }
+  .sup .sumfoot { display: flex; gap: 14px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--line-strong); font-size: 12.5px; color: var(--muted); }
+  .sup .sumfoot b { color: var(--ink); font-weight: 600; }
+  .sup .sumfoot .ok { color: var(--ok); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 12px; font: italic 18px/1.4 var(--serif); }
 
-  /* agenda */
-  .agenda { position: sticky; top: 14px; max-height: calc(100vh - 28px); display: flex; flex-direction: column; border-top: 3px solid var(--accent); }
-  .agenda-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
-  .agenda-head h2 { flex: 1; font-size: 21px; }
-  .agenda .help { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
-  .scroll { overflow-y: auto; min-height: 0; margin: 0 -6px; padding: 0 6px; }
-  .grp { margin: 12px 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .grp.late { color: var(--danger); }
-  .agenda ol { list-style: none; margin: 0; padding: 0; }
-  .ev { display: flex; align-items: center; gap: 2px; }
-  .ev + .ev { border-top: 1px solid var(--line); }
-  .ev .body {
-    flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 6px; margin: 0 -4px 0 0; min-height: 60px;
-    border: 0; background: none; color: inherit; text-align: left; border-radius: 12px; cursor: default;
-  }
-  .ev .date {
-    flex: none; width: 48px; padding: 4px 0 5px; text-align: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent-deep);
-  }
-  .ev .date b { display: block; font: 600 22px/1 var(--serif); font-variant-numeric: lining-nums; }
-  .ev .date small { display: block; margin-top: 1px; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-  .ev.event .date { background: var(--pink-soft); color: var(--danger); }
-  .ev.task .date { background: var(--lilac-soft); color: var(--lilac); }
-  .ev.soon .date { background: var(--gold-soft); color: var(--gold-deep); box-shadow: 0 0 0 1.5px var(--gold); }
-  .ev.late .date { background: var(--danger); color: #fff; box-shadow: none; }
-  .ev .what { flex: 1; min-width: 0; }
-  .ev .what b { display: block; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
-  .ev .what small { display: block; font-size: 12px; color: var(--muted); }
-  .ev .when { display: block; font-size: 12px; font-weight: 600; color: var(--accent-deep); }
-  .ev.soon .when { color: var(--gold-deep); }
-  .ev.late .when { color: var(--danger); }
-  .iconbtn {
-    flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: var(--muted); cursor: pointer;
-    display: grid; place-items: center; transition: background .15s, color .15s;
-  }
-  .iconbtn:hover { background: var(--accent-soft); color: var(--accent-deep); }
-  .iconbtn.ok { color: var(--ok); }
-  .iconbtn.ok:hover { background: var(--ok-soft); }
-  .more { margin-top: 8px; align-self: flex-start; }
-  .past { margin-top: 10px; border-top: 1px dashed var(--line-strong); padding-top: 8px; }
-  .past summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 500; min-height: 32px; }
-  .past .ev { opacity: .75; }
-
-  /* botões */
-  .btn {
-    font-size: 14px; font-weight: 600; letter-spacing: .01em; min-height: 44px;
-    padding: 9px 20px; border-radius: 999px; border: 1px solid var(--accent-deep);
-    background: linear-gradient(180deg, #33918a, var(--accent)); color: var(--accent-ink); cursor: pointer;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 4px 12px -4px rgba(42, 127, 121, .55);
-    transition: transform .12s, box-shadow .15s, filter .15s;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  }
-  .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
-  .btn.ghost { background: var(--card); color: var(--accent-deep); border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
-  .btn.ghost:hover { border-color: var(--accent); background: var(--accent-soft); filter: none; }
-  .btn.small { min-height: 38px; padding: 5px 14px; font-size: 13px; }
-  .btn.danger { background: var(--card); color: var(--danger); border-color: rgba(184, 50, 90, .4); box-shadow: none; }
-  .btn.danger:hover { background: var(--pink-soft); filter: none; }
-  .addpay { align-self: flex-start; margin-top: 4px; }
+  /* botão «Adicionar fornecedor» */
   .fab {
-    position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 20;
-    font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
-    min-height: 54px; padding: 0 24px 0 18px; border-radius: 999px; border: 1px solid var(--gold-deep);
-    background: linear-gradient(180deg, #d4b45f, var(--gold)); color: #3a2c05;
+    position: fixed; right: 18px; bottom: 18px; z-index: 10; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px 13px 16px; border-radius: 999px;
+    border: 1px solid var(--gold-deep); background: linear-gradient(180deg, #d4b45f, var(--gold)); color: #3a2c05;
     box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 10px 24px -8px rgba(168, 134, 47, .75);
-    transition: transform .12s, filter .15s;
   }
-  .fab:hover { filter: brightness(1.05); transform: translateY(-1px); }
-  body.view .edit-only { display: none !important; }
-
-  /* aviso com «Anular» */
-  #toast {
-    position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
-    max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px;
-    background: #2f2528; color: #fff; border-radius: 999px; box-shadow: var(--shadow-lg); font-size: 13.5px; font-weight: 500;
-    animation: rise .2s ease-out;
-  }
-  #toast button {
-    border: 0; border-radius: 999px; min-height: 38px; padding: 0 16px; cursor: pointer;
-    background: rgba(255, 255, 255, .14); color: #f3d98b; font-weight: 600;
-  }
+  body.view .fab { display: none; }
 
   /* janela de edição */
-  dialog {
-    width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 1px solid var(--line);
-    border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: var(--shadow-lg); border-top: 3px solid var(--gold);
-    overflow: auto; animation: rise .18s ease-out; overscroll-behavior: contain;
+  dialog#supDlg {
+    border: 0; padding: 0; border-radius: 20px; background: var(--card); color: var(--ink);
+    width: min(440px, calc(100vw - 24px)); max-height: 92dvh; overflow: auto; box-shadow: var(--shadow-lg);
   }
-  dialog::backdrop { background: rgba(47, 37, 40, .38); backdrop-filter: blur(2px); }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  dialog form { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
-  dialog h4 { margin: 0; font: 600 25px/1.15 var(--serif); }
-  dialog h4 small { display: block; margin-top: 2px; font: italic 500 17px/1.2 var(--serif); color: var(--gold-deep); }
-  label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  input, select, textarea {
-    font: inherit; font-size: 15px; letter-spacing: normal; text-transform: none; color: var(--ink);
-    padding: 9px 12px; min-height: 46px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; min-width: 0; width: 100%;
-    transition: border-color .15s, box-shadow .15s;
+  dialog#supDlg[open] { animation: rise .18s ease-out; }
+  dialog#supDlg::backdrop { background: rgba(47, 37, 40, .45); backdrop-filter: blur(2px); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #supForm { display: grid; gap: 14px; padding: 20px 20px 18px; }
+  #supForm h4 { margin: 0; font: 600 22px/1.1 var(--serif); outline: none; }
+  #supForm label.f { display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  #supForm input[type=text], #supForm input[type=date], #supForm input:not([type]) {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: #fff; text-transform: none; letter-spacing: 0;
+    border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; min-height: 44px;
   }
-  input[type=date], input[type=time] { appearance: none; -webkit-appearance: none; text-align: left; }
-  textarea { min-height: 70px; resize: vertical; }
-  input::placeholder, textarea::placeholder { color: #b9abaf; }
-  input:hover, select:hover, textarea:hover { border-color: #cdbcae; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42, 127, 121, .14); }
-  input.big { font: 600 26px/1 var(--serif); min-height: 54px; font-variant-numeric: lining-nums; }
-  label.check { flex-direction: row; align-items: center; gap: 12px; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 500; cursor: pointer; min-height: 40px; }
-  label.check input { width: 22px; min-height: 0; height: 22px; accent-color: var(--ok); margin: 0; }
-  .qk { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .qk button {
-    min-height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--accent-deep);
-    font-size: 12.5px; font-weight: 500; cursor: pointer;
+  #supForm input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42, 127, 121, .14); }
+  .costhead { display: flex; align-items: baseline; justify-content: space-between; }
+  .costhead b { font: 600 13px var(--sans); color: var(--ink); }
+  .costhead span { font-size: 12.5px; color: var(--muted); }
+  #costRows { display: grid; gap: 10px; }
+  .crow { border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 8px; background: #fffcf7; }
+  .crow .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; }
+  .crow .two label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .crow .two input { min-width: 0; }
+  .crow .nt { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .crow .line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pay { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; user-select: none; }
+  .pay input { width: 20px; height: 20px; accent-color: var(--ok); margin: 0; }
+  button.link { background: none; border: 0; padding: 6px 4px; font-size: 13px; font-weight: 500; color: var(--danger); cursor: pointer; }
+  button.btn {
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 44px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--accent-deep); color: var(--accent-ink); background: linear-gradient(180deg, #34928b, var(--accent));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 6px 14px -6px rgba(42, 127, 121, .6);
   }
-  .qk button:hover, .qk button:active { background: var(--accent-soft); border-color: var(--accent); }
-  .more-fields { border: 0; padding: 0; margin: 0; }
-  .more-fields summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 500; min-height: 34px; display: flex; align-items: center; }
-  .more-fields[open] summary { margin-bottom: 10px; }
-  .more-fields > :not(summary) + :not(summary) { margin-top: 12px; }
-  .err { color: var(--danger); font-size: 13px; margin: 0; padding: 6px 10px; background: var(--pink-soft); border-radius: 10px; }
-  .err:empty { display: none; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .actions .btn { flex: 1 1 auto; }
-  .actions .btn.danger { flex: none; margin-right: auto; }
-  .actions .wide { flex-basis: 100%; }
-  .choices { display: flex; flex-direction: column; gap: 10px; }
-  .choice {
-    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 16px; text-align: left; cursor: pointer;
-    border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); box-shadow: var(--shadow-sm);
-    transition: border-color .15s, background .15s;
-  }
-  .choice:hover, .choice:active { border-color: var(--accent); background: var(--accent-soft); }
-  .choice .ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-deep); font: 600 20px/1 var(--serif); }
-  .choice.t .ic { background: var(--lilac-soft); color: var(--lilac); }
-  .choice.e .ic { background: var(--pink-soft); color: var(--danger); }
-  .choice.r .ic { background: var(--accent-soft); color: var(--accent-deep); }
-  .choice b { display: block; font-weight: 600; font-size: 15px; }
-  .choice small { display: block; font-size: 12.5px; color: var(--muted); }
-  .foot { display: none; }
+  button.btn.ghost { background: var(--card); color: var(--accent-deep); border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+  button.btn.danger { background: var(--pink-soft); color: var(--danger); border-color: rgba(184, 50, 90, .35); box-shadow: none; }
+  #addCost { width: 100%; }
+  .sdtotal { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); }
+  .sdtotal b { font: 600 22px/1 var(--serif); color: var(--ink); font-variant-numeric: lining-nums; }
+  #sdErr { margin: 0; color: var(--danger); font-size: 13px; }
+  #sdErr:empty { display: none; }
+  .actions { display: flex; gap: 8px; }
+  .actions button { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
 
-  /* telemóvel e ecrãs estreitos */
-  @media (max-width: 960px) {
-    body { background-attachment: scroll; }
-    .cols { display: block; margin-top: 0; }
-    .agenda { position: static; max-height: none; border-top-width: 1px; border-top-color: var(--line); padding-top: 12px; }
-    .scroll { overflow: visible; }
-    .cols[data-tab=agenda] #suppliers, .cols[data-tab=sups] #agenda { display: none; }
-    .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 14px 0 12px;
-      position: sticky; top: 8px; z-index: 15;
-      background: rgba(255, 253, 249, .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
-    }
-    .tabs button {
-      min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .tabs button i { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--ink); }
-    .tabs button[aria-selected=true] { background: var(--accent); color: #fff; box-shadow: 0 3px 10px -3px rgba(42, 127, 121, .6); }
-    .tabs button[aria-selected=true] i { background: rgba(255, 255, 255, .22); color: #fff; }
-    .toolbar { flex-wrap: nowrap; }
-    .toolbar h2 { display: none; }
-    .toolbar .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 2px 12px 6px; width: calc(100% + 24px); scrollbar-width: none; }
-    .toolbar .chips::-webkit-scrollbar { display: none; }
-    .agenda-head h2 { font-size: 22px; }
-    .foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-  }
-  @media (max-width: 640px) {
-    header { padding: 10px 14px; }
-    .top .nav { display: none; }
-    h1 { font-size: 22px; }
-    .top { gap: 8px; }
-    .brand { gap: 9px; }
+  @media (max-width: 900px) {
+    header { padding: 8px 12px; }
+    .embedded .brand { display: none; } /* a barra de separadores já diz em que página estamos */
     .brand .mono { width: 34px; height: 34px; }
-    .brand .mono svg { width: 18px; height: 18px; }
-    .brand p { font-size: 10px; margin-top: 2px; }
-    .stat { padding: 5px 10px; }
+    h1 { font-size: 21px; }
+    .brand p { display: none; }
+    .top { gap: 6px 8px; }
+    .stat { padding: 3px 10px; }
     .sync:not(.err) .t { display: none; }
-    main { padding: 12px 12px 120px; }
-    .hero { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 14px; gap: 12px; }
-    .h-big { font-size: 38px; }
-    .h-next { padding: 12px 0 0; border-left: 0; border-top: 1px dashed var(--line-strong); }
-    .nx b { font-size: 28px; }
-    .grid { grid-template-columns: minmax(0, 1fr); }
-    .fab { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
-    #toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
-    /* 16px evita o zoom automático do iOS ao focar um campo */
-    input, select, textarea { font-size: 16px; }
-    dialog { margin: auto auto 0; width: 100%; max-width: 100%; border-radius: 22px 22px 0 0; max-height: 94vh; }
-    dialog form { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
-  }
-  @media (max-width: 380px) {
-    .two { grid-template-columns: 1fr; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; animation: none !important; }
-  }
-  @media print {
-    .fab, .tabs, #toast, .iconbtn, .tick, .btn, .nav { display: none !important; }
-    body { background: #fff; }
-    .agenda { position: static; max-height: none; }
-    .cols[data-tab] #suppliers, .cols[data-tab] #agenda { display: block !important; }
+    .sync:not(.err) { padding: 3px 9px; }
+    .stat.share { margin-left: auto; }
+    main { padding: 12px 12px 110px; }
+    .sum { padding: 14px 16px 12px; }
+    .list { grid-template-columns: 1fr; }
+    .fab { right: 14px; bottom: 14px; }
   }
   /* dentro da app (iframe) a navegação é da app, não da página */
   .embedded .nav, .embedded .foot, .embedded body > nav { display: none !important; }
+  @media print { .fab, header .stat { display: none !important; } body { background: #fff; } }
 </style>
 <script>if (self !== top) document.documentElement.classList.add('embedded');</script>
 <script src="/pull-refresh.js" defer></script>
@@ -449,47 +244,40 @@
         <p>Fornecedores</p>
       </div>
     </div>
-    <a class="stat nav" href="/convidados">&larr; Convidados &amp; mesas</a>
-    <a class="stat nav" href="/countdown">Contagem decrescente &rarr;</a>
     <span class="stat mode" id="mode"></span>
     <span class="stat sync" id="sync" title="Estado da sincronização"></span>
     <button type="button" class="stat share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
   </div>
 </header>
-
 <main>
-  <section class="hero" id="hero" aria-label="Resumo"></section>
-
-  <div class="tabs" id="tabs" role="tablist">
-    <button type="button" role="tab" data-action="tab" data-t="agenda" id="tabAgenda">Próximos <i>0</i></button>
-    <button type="button" role="tab" data-action="tab" data-t="sups" id="tabSups">Rubricas <i>0</i></button>
-  </div>
-
-  <div class="cols" id="cols" data-tab="agenda">
-    <section id="suppliers" aria-label="Rubricas">
-      <div class="toolbar">
-        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v9h14v-9M9 19v-5h6v5"/></svg>Rubricas <span class="count" id="supCount">0</span></h2>
-        <div class="chips" id="filters" role="group" aria-label="Filtrar rubricas"></div>
-      </div>
-      <div class="grid" id="grid"></div>
-    </section>
-
-    <aside class="card agenda" id="agenda" aria-label="Agenda e alarmes"></aside>
-  </div>
-
-  <nav class="foot" aria-label="Outras páginas">
-    <a class="stat" href="/convidados">&larr; Convidados &amp; mesas</a>
-    <a class="stat" href="/countdown">Contagem decrescente &rarr;</a>
-  </nav>
+  <section class="sum" id="sum" aria-live="polite"></section>
+  <div class="list" id="list"></div>
 </main>
 
-<button type="button" class="fab edit-only" data-action="add">
+<button type="button" class="fab" id="addSup">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-  Adicionar
+  Adicionar fornecedor
 </button>
 
-<div id="toast" role="status" aria-live="polite" hidden></div>
-<dialog id="dlg"><form id="dlgForm" novalidate></form></dialog>
+<dialog id="supDlg" aria-labelledby="sdTitle">
+  <form id="supForm" novalidate autocomplete="off">
+    <h4 id="sdTitle" tabindex="-1" autofocus>Novo fornecedor</h4>
+    <label class="f">Tipo de fornecedor
+      <input name="name" maxlength="60" list="types" placeholder="Ex.: Fotógrafo" autocomplete="off">
+      <datalist id="types"></datalist>
+    </label>
+    <div class="costhead"><b>Custos</b><span>um por pagamento</span></div>
+    <div id="costRows"></div>
+    <button type="button" class="btn ghost" id="addCost">+ Adicionar custo</button>
+    <div class="sdtotal"><span>Total</span><b id="sdTotal">0 €</b></div>
+    <p id="sdErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="sdRemove">Remover</button>
+      <button type="button" class="btn ghost" id="sdCancel">Cancelar</button>
+      <button type="submit" class="btn">Guardar</button>
+    </div>
+  </form>
+</dialog>
 
 <script>window.ADMIN = /*__ADMIN__*/null;</script>
 <script>
@@ -506,7 +294,6 @@ async function shareView(btn) {
 }
 </script>
 <script>if (window.ADMIN) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }</script>
-<script>if (window.ADMIN) document.querySelectorAll('a[href="/convidados"]').forEach(a => { a.href = '/convidados/editor'; });</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -597,7 +384,7 @@ onSnapshot(ref, (snap) => {
   const { tok, ...data } = snap.data();
   if (!Array.isArray(data.suppliers)) return;
   data.events = Array.isArray(data.events) ? data.events : [];
-  if (JSON.stringify(data) !== JSON.stringify(state) && !sync.timer) {
+  if (JSON.stringify(data) !== JSON.stringify(state) && !sync.timer && !ui.editing) {
     state = data;
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
     render();
@@ -607,14 +394,11 @@ onSnapshot(ref, (snap) => {
 
 /* ---------- utilitários ---------- */
 let state = load();
-const ui = { filter: 'all', agendaAll: false, tab: 'agenda', flip: new Set() };
-try { if (localStorage.getItem('casamento-forn-tab') === 'sups') ui.tab = 'sups'; } catch {}
+const ui = { editing: null }; // janela aberta: { id (ou null se novo), rows: [...] }
 const $ = (s) => document.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const collator = new Intl.Collator('pt', { sensitivity: 'base' });
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const wide = () => matchMedia('(min-width: 961px)').matches;
 
 // dinheiro: guardado em cêntimos (inteiros) para as somas nunca acumularem erros de vírgula flutuante
 const eur = (c) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR',
@@ -632,535 +416,201 @@ const moneyInput = (c) => (c / 100).toFixed(2).replace(/\.00$/, '').replace('.',
 // datas: texto AAAA-MM-DD; os dias contam-se pelo calendário, não pelas horas
 const pad = (n) => String(n).padStart(2, '0');
 const todayStr = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; };
-const dayNum = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
-const daysUntil = (s) => dayNum(s) - dayNum(todayStr());
 const utcDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
-const addDays = (s, n) => new Date(utcDate(s).getTime() + n * 864e5).toISOString().slice(0, 10);
-function addMonths(s, n) { // mesmo dia, n meses depois (sem passar do fim do mês)
-  const [y, m, d] = s.split('-').map(Number);
-  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
-}
-const fmtDate = (s) => new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(utcDate(s));
-const monthShort = (s) => new Intl.DateTimeFormat('pt-PT', { month: 'short', timeZone: 'UTC' }).format(utcDate(s)).replace('.', '');
+const dayNum = (s) => utcDate(s).getTime() / 864e5;
+const daysUntil = (s) => dayNum(s) - dayNum(todayStr());
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const fmtDate = (s) => { const d = utcDate(s); return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(utcDate(s).getTime());
 function relative(d) {
   if (d === 0) return 'hoje';
   if (d === 1) return 'amanhã';
   if (d === -1) return 'ontem';
   return d > 0 ? `em ${d} dias` : `há ${-d} dias`;
 }
-const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(utcDate(s).getTime());
 
-const REMINDERS = [[-1, 'Sem alarme'], [0, 'No próprio dia (9h)'], [1, '1 dia antes (9h)'], [3, '3 dias antes (9h)'], [7, '1 semana antes (9h)'], [14, '2 semanas antes (9h)']];
-
-/* ---------- cálculos ---------- */
+/* ---------- cálculos ----------
+   Um fornecedor = um tipo (name) + vários custos (payments: valor, data, pago). O total é a soma dos custos.
+   Dados antigos podem ter um total maior do que a soma dos pagamentos: a diferença aparece como um custo sem data. */
 const supplier = (id) => state.suppliers.find((s) => s.id === id);
+const sumOf = (s) => (s.payments || []).reduce((a, p) => a + p.amount, 0);
+const totalOf = (s) => Math.max(s.total || 0, sumOf(s));
 const paidOf = (s) => (s.payments || []).reduce((a, p) => a + (p.paid ? p.amount : 0), 0);
-const scheduledOf = (s) => (s.payments || []).reduce((a, p) => a + (p.paid ? 0 : p.amount), 0);
-const leftOf = (s) => s.total - paidOf(s);
-const isDone = (s) => !s.todo && s.total > 0 && leftOf(s) <= 0;
-const kindOf = (s) => (s.todo ? 'todo' : isDone(s) ? 'done' : 'open');
-const urgency = (date, remind) => {
-  const d = daysUntil(date);
-  return d < 0 ? 'late' : remind >= 0 && d <= remind ? 'soon' : '';
-};
-// próxima data de uma rubrica: o prazo, se ainda não começou, ou o próximo pagamento por pagar
-function nextOf(s) {
-  if (s.todo) return s.deadline ? { date: s.deadline, what: 'Prazo', remind: s.remind ?? -1 } : null;
-  const p = (s.payments || []).filter((x) => !x.paid && x.due).sort((a, b) => a.due.localeCompare(b.due))[0];
-  return p ? { date: p.due, what: p.label || 'Pagamento', amount: p.amount, remind: p.remind ?? -1 } : null;
+function costsOf(s) {
+  const list = (s.payments || []).map((p) => ({ id: p.id, amount: p.amount, due: p.due || '', paid: !!p.paid, label: p.label || '' }));
+  const rest = (s.total || 0) - sumOf(s);
+  if (rest > 0) list.push({ id: null, amount: rest, due: '', paid: false, label: '' });
+  return list.sort((a, b) => (!a.due - !b.due) || a.due.localeCompare(b.due));
 }
-// rubricas por próxima data (as atrasadas vêm primeiro); sem data a seguir; as pagas no fim
-const rank = (s) => (isDone(s) ? 2 : nextOf(s) ? 0 : 1);
-const byNext = (a, b) => rank(a) - rank(b) || (rank(a) === 0 ? nextOf(a).date.localeCompare(nextOf(b).date) : 0) || collator.compare(a.name, b.name);
-// quanto falta ainda distribuir por pagamentos (para sugerir o valor do próximo)
-const suggest = (s) => (s && s.total > 0 ? Math.max(0, s.total - paidOf(s) - scheduledOf(s)) : 0);
+// o que vem primeiro: quem tem um custo por pagar com data (o mais próximo), depois os sem data, no fim o que está pago
+const nextDue = (s) => costsOf(s).filter((c) => !c.paid && c.due).map((c) => c.due).sort()[0] || '';
+const rank = (s) => (nextDue(s) ? 0 : costsOf(s).some((c) => !c.paid) ? 1 : 2);
+const byNext = (a, b) => rank(a) - rank(b) || (rank(a) === 0 ? nextDue(a).localeCompare(nextDue(b)) : 0) || collator.compare(a.name, b.name);
 
-// tudo o que tem data e ainda está por acontecer: pagamentos por pagar, prazos de tarefas e eventos
-function agendaItems() {
-  const items = [];
-  for (const s of state.suppliers) {
-    for (const p of s.payments || []) {
-      if (!p.paid && p.due) items.push({ kind: 'payment', id: p.id, sid: s.id, title: p.label || 'Pagamento', sub: s.name, amount: p.amount, date: p.due, remind: p.remind ?? -1 });
-    }
-    if (s.todo && s.deadline) items.push({ kind: 'task', id: s.id, sid: s.id, title: s.name, sub: 'Por começar' + (s.vendor ? ` · ${s.vendor}` : ''), date: s.deadline, remind: s.remind ?? -1 });
-  }
-  for (const e of state.events) items.push({ kind: 'event', id: e.id, title: e.title, sub: e.time ? `às ${e.time}` : '', date: e.date, time: e.time, remind: e.remind ?? -1 });
-  return items.sort((a, b) => dayNum(a.date) - dayNum(b.date) || (a.time || '').localeCompare(b.time || ''));
-}
-// pagamentos e tarefas em atraso continuam na agenda; eventos que passaram saem para "passados"
-const upcoming = (it) => it.kind !== 'event' || daysUntil(it.date) >= 0;
-const state_of = (it) => urgency(it.date, it.remind);
-
-/* ---------- calendário (.ics) com alarme ---------- */
-const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-const icsFold = (line) => line.match(/.{1,70}/gu).join('\r\n ');
-const icsDate = (s) => s.replace(/-/g, '');
-function icsEvent(it) {
-  const title = it.kind === 'payment' ? `Pagar ${it.sub}: ${it.title} (${eur(it.amount)})` : it.kind === 'task' ? `Prazo: ${it.title}` : it.title;
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const L = ['BEGIN:VEVENT', `UID:${it.kind}-${it.id}@casamento-mesas`, `DTSTAMP:${stamp}`];
-  if (it.time) {
-    const [h, m] = it.time.split(':').map(Number);
-    const end = `${pad((h + 1) % 24)}${pad(m)}00`;
-    L.push(`DTSTART:${icsDate(it.date)}T${pad(h)}${pad(m)}00`, `DTEND:${icsDate(it.date)}T${end}`);
-  } else {
-    L.push(`DTSTART;VALUE=DATE:${icsDate(it.date)}`, `DTEND;VALUE=DATE:${icsDate(addDays(it.date, 1))}`);
-  }
-  L.push(`SUMMARY:${icsEsc(title)}`);
-  if (it.remind >= 0) {
-    // lembrete às 9h do dia escolhido (eventos com hora: à mesma hora, N dias antes)
-    const mins = it.time ? it.remind * 1440 : it.remind * 1440 - 540;
-    const trigger = mins > 0 ? `-PT${mins}M` : mins < 0 ? `PT${-mins}M` : 'PT0M';
-    L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(title)}`, `TRIGGER:${trigger}`, 'END:VALARM');
-  }
-  L.push('END:VEVENT');
-  return L;
-}
-function downloadIcs(items, name) {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Casamento//Fornecedores//PT', 'CALSCALE:GREGORIAN', ...items.flatMap(icsEvent), 'END:VCALENDAR'];
-  const blob = new Blob([lines.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name + '.ics';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-
-/* ---------- ícones ---------- */
-const svg = (p, s = 18, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I = {
-  check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 19, 2.6),
-  bell: svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
-  plus: svg('<path d="M12 5v14M5 12h14"/>', 16),
-  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', 18),
-  cal: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>', 20, 1.8),
-  chev: svg('<path d="m6 9 6 6 6-6"/>', 18),
-  down: svg('<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>', 16),
-};
-
-/* ---------- desenho ---------- */
+/* ---------- ecrã ---------- */
 function render() {
-  const items = agendaItems();
-  renderHero(items);
-  renderTabs(items);
-  renderSuppliers();
-  renderAgenda(items);
-  const next = items.find((i) => i.kind === 'payment');
-  document.title = next ? `Fornecedores – ${relative(daysUntil(next.date))}: ${eur(next.amount)}` : 'Casamento – Fornecedores';
-}
-
-function renderHero(items) {
-  const hero = $('#hero');
-  hero.hidden = !state.suppliers.length;
-  if (!state.suppliers.length) return;
-  const total = state.suppliers.reduce((a, s) => a + s.total, 0);
-  const paid = state.suppliers.reduce((a, s) => a + paidOf(s), 0);
-  const left = state.suppliers.reduce((a, s) => a + Math.max(0, leftOf(s)), 0);
-  const todos = state.suppliers.filter((s) => s.todo).length;
-  const next = items.find((i) => i.kind === 'payment');
-  const pct = total ? Math.min(100, paid / total * 100) : 0;
-  const st = next ? state_of(next) : '';
-  hero.innerHTML = `
-    <div>
-      <span class="lbl">Falta pagar</span>
-      <b class="h-big ${left ? '' : 'zero'}">${eur(left)}</b>
-      <div class="bar ${pct >= 100 ? 'done' : ''}" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso dos pagamentos"><span style="width:${pct}%"></span></div>
-      <div class="h-row"><span>Pago <b class="ok">${eur(paid)}</b></span><span>Total <b>${eur(total)}</b></span><span><b>${Math.round(pct)}%</b> pago</span>${todos ? `<span>${plural(todos, 'tarefa', 'tarefas')} por começar</span>` : ''}</div>
+  const sups = state.suppliers.slice().sort(byNext);
+  const total = sups.reduce((a, s) => a + totalOf(s), 0);
+  const paid = sups.reduce((a, s) => a + paidOf(s), 0);
+  const left = total - paid, pct = total ? Math.round((paid / total) * 100) : 0;
+  $('#sum').innerHTML = `
+    <div class="sum-grid">
+      <div><span class="lbl">Total</span><b>${eur(total)}</b></div>
+      <div class="paid"><span class="lbl">Pago</span><b>${eur(paid)}</b></div>
+      <div class="left ${left <= 0 && total > 0 ? 'zero' : ''}"><span class="lbl">Por pagar</span><b>${eur(Math.max(0, left))}</b></div>
     </div>
-    <div class="h-next">
-      <span class="lbl">Próximo pagamento</span>
-      ${next ? `<div class="nx ${st}">
-        <div><b>${eur(next.amount)}</b><span>${esc(next.title)} · ${esc(next.sub)}</span><em>${st === 'late' ? 'Em atraso · ' : ''}${relative(daysUntil(next.date))}</em></div>
-        <button type="button" class="btn edit-only" data-action="togglePay" data-sid="${esc(next.sid)}" data-pid="${esc(next.id)}">${I.check} Pago</button>
-      </div>` : '<p class="h-none">Nenhum pagamento agendado.</p>'}
-    </div>`;
+    <div class="bar ${total && left <= 0 ? 'done' : ''}" role="img" aria-label="${pct}% pago"><span style="width:${pct}%"></span></div>`;
+  $('#list').innerHTML = sups.length ? sups.map((s) => {
+    const costs = costsOf(s), p = paidOf(s), t = totalOf(s);
+    const rows = costs.map((c) => {
+      const d = c.due ? daysUntil(c.due) : null;
+      const cls = c.paid ? 'paid' : d !== null && d < 0 ? 'late' : d !== null && d <= 14 ? 'soon' : '';
+      const when = c.due ? `${fmtDate(c.due)}${c.paid ? '' : `<em>${relative(d)}</em>`}` : 'sem data';
+      const tick = EDIT
+        ? `<span class="tick" role="checkbox" aria-checked="${c.paid}" aria-label="Pago" tabindex="0" data-sid="${s.id}" data-cid="${c.id || 'rest'}" title="${c.paid ? 'Marcar como por pagar' : 'Marcar como pago'}">✓</span>`
+        : '<span class="tick" aria-hidden="true">✓</span>';
+      return `<li class="${cls}">${tick}<span class="amt">${eur(c.amount)}</span><span class="dt">${when}</span>${c.label ? `<span class="nt">${esc(c.label)}</span>` : ''}</li>`;
+    }).join('');
+    return `
+    <article class="sup" data-id="${s.id}" ${EDIT ? 'role="button" tabindex="0" aria-label="Editar ' + esc(s.name) + '"' : ''}>
+      <span class="row1"><span class="nm">${esc(s.name)}</span>${t ? `<span class="tot">${eur(t)}</span>` : ''}</span>
+      ${costs.length ? `<ul class="costs">${rows}</ul>` : '<p class="none">Ainda sem custos</p>'}
+      ${costs.length > 1 || (costs.length && p) ? `<span class="sumfoot"><span>Pago <b class="ok">${eur(p)}</b></span><span>Falta <b>${eur(Math.max(0, t - p))}</b></span></span>` : ''}
+    </article>`;
+  }).join('') : `<p class="empty" style="grid-column:1/-1">${EDIT ? 'Ainda não há fornecedores. Carregue em «Adicionar fornecedor».' : 'Ainda não há fornecedores.'}</p>`;
+  // sugestões de tipo para o campo do pop-up
+  const common = ['Espaço / Quinta', 'Catering', 'Fotógrafo', 'Vídeo', 'Música / DJ', 'Flores e decoração', 'Bolo', 'Vestido', 'Fato', 'Alianças', 'Convites', 'Transporte', 'Maquilhagem e cabelo', 'Lembranças'];
+  const used = new Set(state.suppliers.map((s) => s.name.toLowerCase()));
+  $('#types').innerHTML = common.filter((n) => !used.has(n.toLowerCase())).map((n) => `<option value="${esc(n)}">`).join('');
 }
 
-function renderTabs(items) {
-  const n = items.filter(upcoming).length;
-  $('#tabAgenda').innerHTML = `Próximos <i>${n}</i>`;
-  $('#tabSups').innerHTML = `Rubricas <i>${state.suppliers.length}</i>`;
-  applyTab();
+/* ---------- janela de edição ----------
+   Nada muda até carregar em «Guardar». Cancelar, Esc ou tocar fora descartam tudo. */
+const dlg = $('#supDlg'), form = $('#supForm');
+const newRow = (c = {}) => ({ key: uid(), id: c.id || null, amount: c.amount ? moneyInput(c.amount) : '', due: c.due || '', paid: !!c.paid, label: c.label || '' });
+
+function rowsTotal() {
+  return ui.editing.rows.reduce((a, r) => { const v = parseMoney(r.amount); return a + (Number.isNaN(v) ? 0 : v); }, 0);
 }
-function applyTab() {
-  $('#cols').dataset.tab = ui.tab;
-  $('#tabAgenda').setAttribute('aria-selected', ui.tab === 'agenda');
-  $('#tabSups').setAttribute('aria-selected', ui.tab === 'sups');
+function renderRows(focusKey) {
+  $('#costRows').innerHTML = ui.editing.rows.map((r, i) => `
+    <div class="crow" data-key="${r.key}">
+      <div class="two">
+        <label>Valor<input data-f="amount" inputmode="decimal" placeholder="0 €" value="${esc(r.amount)}" autocomplete="off"></label>
+        <label>Data<input data-f="due" type="date" value="${esc(r.due)}"></label>
+      </div>
+      <label class="nt">Nota<input data-f="label" maxlength="80" placeholder="Opcional. Ex.: sinal, 2.ª prestação" value="${esc(r.label)}" autocomplete="off"></label>
+      <div class="line">
+        <label class="pay"><input data-f="paid" type="checkbox" ${r.paid ? 'checked' : ''}>Pago</label>
+        <button type="button" class="link" data-rm="${r.key}">Remover custo</button>
+      </div>
+    </div>`).join('');
+  $('#sdTotal').textContent = eur(rowsTotal());
+  if (focusKey) $(`.crow[data-key="${focusKey}"] [data-f=amount]`)?.focus();
 }
-
-function renderSuppliers() {
-  const all = state.suppliers.slice().sort(byNext);
-  const counts = { all: all.length, todo: 0, open: 0, done: 0 };
-  for (const s of all) counts[kindOf(s)]++;
-  if (ui.filter !== 'all' && !counts[ui.filter]) ui.filter = 'all';
-  $('#supCount').textContent = all.length;
-  $('#filters').innerHTML = all.length ? [['all', 'Todas'], ['todo', 'Por começar'], ['open', 'Por pagar'], ['done', 'Pagas']]
-    .map(([k, l]) => `<button type="button" class="chip ${ui.filter === k ? 'active' : ''}" data-action="filter" data-f="${k}">${l} <i>${counts[k]}</i></button>`).join('') : '';
-  if (!all.length) {
-    $('#grid').innerHTML = `<div class="card empty" style="grid-column:1/-1"><p>Ainda não há rubricas.</p>${EDIT
-      ? `<div class="row"><button type="button" class="btn" data-action="addSup">${I.plus} Rubrica</button><button type="button" class="btn ghost" data-action="addTask">${I.plus} Tarefa com prazo</button></div>` : ''}</div>`;
-    return;
-  }
-  $('#grid').innerHTML = all.filter((s) => ui.filter === 'all' || kindOf(s) === ui.filter).map(supplierCard).join('');
+function openSupplier(id) {
+  const s = id ? supplier(id) : null;
+  if (id && !s) return;
+  ui.editing = { id: id || null, rows: (s ? costsOf(s) : [{}]).map(newRow) };
+  $('#sdTitle').textContent = s ? 'Editar fornecedor' : 'Novo fornecedor';
+  $('#sdRemove').hidden = !s;
+  form.name.value = s ? s.name : '';
+  $('#sdErr').textContent = '';
+  renderRows();
+  dlg.showModal(); // o foco vai para o título (autofocus): nada fica selecionado nem abre o teclado até tocar num campo
 }
+const closeDlg = () => { if (dlg.open) dlg.close(); };
+dlg.addEventListener('close', () => { ui.editing = null; render(); });
+dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(); }); // tocar fora = cancelar
+$('#sdCancel').addEventListener('click', closeDlg);
 
-const isOpen = (id) => (ui.flip.has(id) ? !wide() : wide());
-
-function supplierCard(s) {
-  const paid = paidOf(s), left = leftOf(s), done = isDone(s);
-  const pct = s.total > 0 ? Math.min(100, paid / s.total * 100) : 0;
-  const unplanned = s.total - paid - scheduledOf(s);
-  const pays = (s.payments || []).slice().sort((a, b) => (a.paid - b.paid) || (a.due || '9999').localeCompare(b.due || '9999'));
-  const nx = nextOf(s);
-  const nextLine = nx ? `<p class="nextline ${urgency(nx.date, nx.remind)}"><b>${s.todo ? 'Prazo' : 'Próximo'}</b>${s.todo ? '' : `${esc(nx.what)} · ${eur(nx.amount)} · `}${fmtDate(nx.date)} · ${relative(daysUntil(nx.date))}</p>` : '';
-  const hint = s.todo ? (s.total > 0 ? `<p class="hint">Valor estimado: ${eur(s.total)}.</p>` : '')
-    : s.total <= 0 ? '<p class="hint warn">Ainda sem valor total definido.</p>'
-    : left < 0 ? `<p class="hint warn">Pago a mais: ${eur(-left)}.</p>`
-    : left > 0 && unplanned > 0 ? `<p class="hint">${eur(unplanned)} ainda sem pagamento agendado.</p>` : '';
-  const vendor = s.vendor ?? s.category;
-  const tags = (s.todo ? '<span class="tag todo">Por começar</span>' : '') + (vendor ? `<span class="tag">${esc(vendor)}</span>` : '');
-  const open = isOpen(s.id);
-  const head = (title) => `<div class="sup-top">
-      <div class="sup-title" ${s.todo ? '' : `data-action="toggleSup" data-sid="${esc(s.id)}"`}><h3>${esc(s.name)}</h3>${tags}</div>
-      <button type="button" class="iconbtn edit-only" data-action="editSup" data-sid="${esc(s.id)}" aria-label="Editar ${esc(s.name)}" title="${title}">${I.edit}</button>
-    </div>`;
-  if (s.todo) return `<article class="card sup todo" data-sid="${esc(s.id)}">
-    ${head('Editar tarefa')}
-    ${nextLine}${hint}
-    ${s.notes ? `<p class="notes">${esc(s.notes)}</p>` : ''}
-    <button type="button" class="btn small addpay edit-only" data-action="startSup" data-sid="${esc(s.id)}">${I.check} Marcar como começada</button>
-  </article>`;
-  return `<article class="card sup ${done ? 'done' : ''} ${open ? 'open' : ''}" data-sid="${esc(s.id)}">
-    ${head('Editar rubrica')}
-    ${nextLine}
-    <div class="figs">
-      <div><small>Total</small><b>${eur(s.total)}</b></div>
-      <div class="p"><small>Pago</small><b>${eur(paid)}</b></div>
-      <div class="r ${left <= 0 ? 'zero' : ''}"><small>Falta</small><b>${eur(Math.max(0, left))}</b></div>
-    </div>
-    <div class="bar ${done ? 'done' : ''}"><span style="width:${pct}%"></span></div>
-    ${hint}
-    ${pays.length
-      ? `<button type="button" class="paytoggle" data-action="toggleSup" data-sid="${esc(s.id)}" aria-expanded="${open}"><span>Pagamentos (${pays.length})</span>${I.chev}</button>`
-      : '<p class="none">Sem pagamentos registados.</p>'}
-    ${open && pays.length ? `<ul class="pays">${pays.map((p) => payRow(s, p)).join('')}</ul>` : ''}
-    ${open && s.notes ? `<p class="notes">${esc(s.notes)}</p>` : ''}
-    <button type="button" class="btn ghost small addpay edit-only" data-action="addPay" data-sid="${esc(s.id)}">${I.plus} Pagamento</button>
-  </article>`;
-}
-
-function payRow(s, p) {
-  const d = p.due ? daysUntil(p.due) : null;
-  const st = p.paid ? 'paid' : d === null ? '' : d < 0 ? 'late' : p.remind >= 0 && d <= p.remind ? 'soon' : '';
-  const meta = p.paid ? `Pago${p.paidOn ? ' a ' + fmtDate(p.paidOn) : ''}`
-    : p.due ? `${fmtDate(p.due)} · ${relative(d)}` : 'Sem data';
-  const body = `<span class="what"><b>${esc(p.label || 'Pagamento')}</b><small>${meta}</small></span><span class="amt">${eur(p.amount)}</span>`;
-  const lbl = p.paid ? 'Marcar como por pagar' : 'Marcar como pago';
-  const tick = EDIT
-    ? `<button type="button" class="tick ${p.paid ? 'on' : ''}" data-action="togglePay" data-sid="${esc(s.id)}" data-pid="${esc(p.id)}" role="switch" aria-checked="${p.paid}" aria-label="${lbl}" title="${lbl}">${I.check}</button>`
-    : `<span class="tick ${p.paid ? 'on' : ''}" role="img" aria-label="${p.paid ? 'Pago' : 'Por pagar'}">${I.check}</span>`;
-  return `<li class="pay ${st}">${tick}${EDIT
-    ? `<button type="button" class="body" data-action="editPay" data-sid="${esc(s.id)}" data-pid="${esc(p.id)}">${body}</button>`
-    : `<div class="body">${body}</div>`}</li>`;
-}
-
-const GROUPS = ['Em atraso', 'Próximos 7 dias', 'Próximos 30 dias', 'Mais tarde'];
-const groupOf = (it) => { const d = daysUntil(it.date); return d < 0 ? 0 : d <= 7 ? 1 : d <= 30 ? 2 : 3; };
-
-function renderAgenda(items) {
-  const coming = items.filter(upcoming);
-  const past = items.filter((i) => !upcoming(i)).reverse();
-  const later = coming.filter((i) => groupOf(i) === 3);
-  const shown = ui.agendaAll ? coming : coming.filter((i) => groupOf(i) < 3);
-  const row = (it) => {
-    const d = daysUntil(it.date), st = state_of(it);
-    const sub = it.kind === 'payment' ? `${esc(it.sub)} · ${eur(it.amount)}` : esc(it.sub);
-    const bodyInner = `<span class="date"><b>${Number(it.date.slice(8))}</b><small>${monthShort(it.date)}</small></span>
-      <span class="what"><b>${esc(it.title)}</b>${sub ? `<small>${sub}</small>` : ''}<span class="when">${st === 'late' ? 'Em atraso · ' : st === 'soon' ? 'Alarme · ' : ''}${relative(d)}</span></span>`;
-    const attrs = it.kind === 'payment' ? `data-action="editPay" data-sid="${esc(it.sid)}" data-pid="${esc(it.id)}"`
-      : it.kind === 'task' ? `data-action="editSup" data-sid="${esc(it.sid)}"` : `data-action="editEvent" data-eid="${esc(it.id)}"`;
-    const bell = `<button type="button" class="iconbtn" data-action="ics" data-kind="${it.kind}" data-id="${esc(it.id)}" aria-label="Adicionar ao calendário com alarme" title="Adicionar ao calendário com alarme">${I.bell}</button>`;
-    const done = !EDIT ? '' : it.kind === 'payment'
-      ? `<button type="button" class="iconbtn ok" data-action="togglePay" data-sid="${esc(it.sid)}" data-pid="${esc(it.id)}" aria-label="Marcar como pago" title="Marcar como pago">${I.check}</button>`
-      : it.kind === 'task'
-        ? `<button type="button" class="iconbtn ok" data-action="startSup" data-sid="${esc(it.sid)}" aria-label="Marcar como começada" title="Marcar como começada">${I.check}</button>` : '';
-    return `<li class="ev ${it.kind} ${st}">${EDIT ? `<button type="button" class="body" ${attrs}>${bodyInner}</button>` : `<div class="body">${bodyInner}</div>`}${done}${bell}</li>`;
-  };
-  let list = '';
-  GROUPS.forEach((name, g) => {
-    const rows = shown.filter((i) => groupOf(i) === g);
-    if (rows.length) list += `<p class="grp ${g === 0 ? 'late' : ''}">${name}</p><ol>${rows.map(row).join('')}</ol>`;
-  });
-  $('#agenda').innerHTML = `
-    <div class="agenda-head">
-      <h2>${I.cal}Agenda <span class="count">${coming.length}</span></h2>
-      ${coming.length ? `<button type="button" class="btn ghost small" data-action="icsAll" title="Descarrega tudo para o calendário, já com os alarmes">${I.down} Calendário</button>` : ''}
-    </div>
-    <p class="help">Para o alarme tocar no telemóvel, toque no sino (ou em «Calendário»).</p>
-    <div class="scroll">
-      ${coming.length ? list : '<p class="none">Nada agendado. Dê datas aos pagamentos, ou crie uma tarefa com prazo ou um evento.</p>'}
-      ${later.length ? `<button type="button" class="btn ghost small more" data-action="agendaAll">${ui.agendaAll ? 'Ver menos' : `Mais tarde (${later.length})`}</button>` : ''}
-      ${past.length ? `<details class="past"><summary>Eventos passados (${past.length})</summary><ol>${past.map(row).join('')}</ol></details>` : ''}
-    </div>`;
-}
-
-/* ---------- janela de edição ---------- */
-const dlg = $('#dlg');
-const form = $('#dlgForm');
-let dlgSubmit = null;
-
-const field = (label, name, v = '', extra = '') => `<label>${label}<input name="${name}" value="${esc(v)}" ${extra}></label>`;
-const remindSelect = (v) => `<label>Alarme<select name="remind">${REMINDERS.map(([n, l]) => `<option value="${n}" ${n === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
-const quick = (target, opts) => `<div class="qk">${opts.map(([d, l]) => `<button type="button" data-qd="${d}" data-for="${target}">${l}</button>`).join('')}</div>`;
-const QD = [[0, 'Hoje'], [1, 'Amanhã'], [7, '1 semana'], [30, '1 mês']];
-const buttons = ({ del, chain } = {}) => `<p class="err" id="dlgErr" role="alert"></p><div class="actions">${del ? '<button type="button" class="btn danger" data-dlg="delete">Apagar</button>' : ''}<button type="button" class="btn ghost" data-dlg="cancel">Cancelar</button><button type="submit" class="btn">Guardar</button>${chain ? '<button type="submit" class="btn ghost wide" data-chain="1">Guardar e adicionar pagamento</button>' : ''}</div>`;
-
-function openDialog(html, onSubmit, onDelete) {
-  form.innerHTML = html;
-  dlgSubmit = onSubmit;
-  form.onDelete = onDelete;
-  form.after = null;
-  if (!dlg.open) dlg.showModal();
-  // no telemóvel o teclado abre logo no primeiro campo vazio: menos um toque
-  const first = form.querySelector('input:not([type=checkbox]):not([type=date]):not([type=time])');
-  if (first && !first.value) first.focus();
-}
-const fail = (msg) => { $('#dlgErr').textContent = msg; return false; };
-
-const NAMES = ['Espaço', 'Catering', 'Fotografia', 'Vídeo', 'Música / DJ', 'Flores', 'Decoração', 'Vestido', 'Fato', 'Bolo', 'Alianças', 'Transporte', 'Convites', 'Beleza'];
-
-/* Rubrica / tarefa: o que é essencial vem à frente; o resto fica em «Mais detalhes». */
-function supplierDialog(id, preset) {
-  const s = id && supplier(id);
-  const task = s ? !!s.todo : !!preset?.todo;
-  const names = [...new Set([...NAMES, ...state.suppliers.map((x) => x.name)])];
-  const vendor = field('Fornecedor', 'vendor', s?.vendor ?? s?.category ?? '', 'placeholder="Ex.: Estúdio Lux" autocomplete="off"');
-  const total = field(task ? 'Valor estimado (€)' : 'Valor total (€)', 'total', s && s.total ? moneyInput(s.total) : '', 'inputmode="decimal" placeholder="Ex.: 3500" autocomplete="off"');
-  const notes = `<label>Notas<textarea name="notes" placeholder="Contacto, o que está incluído…">${esc(s?.notes || '')}</textarea></label>`;
-  const more = (inner, open) => `<details class="more-fields" ${open ? 'open' : ''}><summary>Mais detalhes</summary>${inner}</details>`;
-  openDialog(`<h4>${s ? (task ? 'Editar tarefa' : 'Editar rubrica') : task ? 'Nova tarefa' : 'Nova rubrica'}${task ? '<small>Rubrica ainda por começar, com um prazo</small>' : ''}</h4>
-    <label>Rubrica<input name="name" value="${esc(s?.name || '')}" list="rubs" required placeholder="Ex.: Fotografia" autocomplete="off"><datalist id="rubs">${names.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
-    ${task ? `<div>${field('Prazo', 'deadline', s?.deadline || '', 'type="date"')}${quick('deadline', [[7, '1 semana'], [30, '1 mês'], [90, '3 meses']])}<p class="hint" style="margin-top:6px">Pode ser uma data que já passou.</p></div>
-      ${remindSelect(s?.remind ?? 3)}
-      ${more(`${total}${vendor}${notes}`, s && (s.total || s.vendor || s.notes))}`
-    : `${total}${more(`${vendor}${notes}`, s && (s.vendor || s.category || s.notes))}`}
-    ${buttons({ del: !!s, chain: !s && !task })}`, (f, submitter) => {
-    const name = f.name.value.trim();
-    const tot = f.total.value.trim() ? parseMoney(f.total.value) : 0;
-    if (!name) return fail('Indique o nome da rubrica.');
-    if (Number.isNaN(tot)) return fail('O valor total não é válido (ex.: 3500 ou 3.500,50).');
-    if (task && !validDate(f.deadline.value)) return fail('Escolha o prazo da tarefa.');
-    if (state.suppliers.some((x) => x.id !== id && collator.compare(x.name, name) === 0)) return fail('Já existe uma rubrica com esse nome.');
-    const data = { name, vendor: f.vendor.value.trim(), total: tot, notes: f.notes.value.trim() };
-    if (task) Object.assign(data, { todo: true, deadline: f.deadline.value, remind: Number(f.remind.value) });
-    let target = s;
-    if (s) { Object.assign(s, data); delete s.category; } else { target = { id: uid(), ...data, todo: task, deadline: data.deadline || '', payments: [] }; state.suppliers.push(target); }
-    if (submitter?.dataset.chain) form.after = () => paymentDialog(target.id);
-    return s ? 'Guardado' : task ? 'Tarefa adicionada' : 'Rubrica adicionada';
-  }, s && (() => {
-    const n = (s.payments || []).length;
-    if (n && !confirm(`Apagar «${s.name}» e os seus ${plural(n, 'pagamento', 'pagamentos')}?`)) return false;
-    state.suppliers = state.suppliers.filter((x) => x.id !== id);
-    return 'Rubrica apagada';
-  }));
-}
-
-/* Pagamento: valor e data primeiro, com atalhos; «Repetir» cria prestações mensais de uma vez. */
-function paymentDialog(sid, pid) {
-  const s0 = sid && supplier(sid);
-  if (sid && !s0) return;
-  if (!s0 && !state.suppliers.length) return supplierDialog();
-  const p = pid && s0.payments.find((x) => x.id === pid);
-  // as rubricas já começadas primeiro: é nelas que se costuma registar pagamentos
-  const sups = state.suppliers.slice().sort((a, b) => (a.todo ? 1 : 0) - (b.todo ? 1 : 0) || byNext(a, b));
-  const first = s0 || sups[0];
-  const amount0 = p ? moneyInput(p.amount) : (suggest(first) ? moneyInput(suggest(first)) : '');
-  openDialog(`<h4>${p ? 'Editar pagamento' : 'Novo pagamento'}${s0 ? `<small>${esc(s0.name)}</small>` : ''}</h4>
-    ${s0 ? '' : `<label>Rubrica<select name="sid">${sups.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}${x.todo ? ' (por começar)' : ''}</option>`).join('')}</select></label>`}
-    <div class="two">
-      <label>Valor (€)<input class="big" name="amount" value="${esc(amount0)}" required inputmode="decimal" placeholder="500" autocomplete="off"></label>
-      <label>Data<input name="due" type="date" value="${esc(p?.due || '')}"></label>
-    </div>
-    ${quick('due', QD)}
-    <div>${field('Descrição', 'label', p?.label, 'placeholder="Ex.: Sinal, 2.ª prestação…" autocomplete="off"')}
-      <div class="qk">${['Sinal', 'Prestação', 'Final'].map((l) => `<button type="button" data-ql="${l}">${l}</button>`).join('')}</div></div>
-    <label class="check"><input type="checkbox" name="paid" ${p?.paid ? 'checked' : ''}> Já foi pago</label>
-    ${p ? '' : `<label id="repeatBox">Repetir todos os meses<select name="repeat"><option value="1">Não, só este</option>${Array.from({ length: 11 }, (_, i) => `<option value="${i + 2}">${i + 2} pagamentos no total</option>`).join('')}</select></label>`}
-    <div id="remindBox">${remindSelect(p?.remind ?? 3)}</div>
-    ${buttons({ del: !!p })}`, (f) => {
-    const s = s0 || supplier(f.sid.value);
-    if (!s) return fail('Escolha a rubrica.');
-    const amount = parseMoney(f.amount.value);
-    const due = f.due.value;
-    const repeat = p ? 1 : Number(f.repeat.value);
-    if (Number.isNaN(amount) || amount <= 0) return fail('Indique um valor válido (ex.: 500 ou 1.250,50).');
-    if (due && !validDate(due)) return fail('A data não é válida.');
-    if (repeat > 1 && !due) return fail('Para repetir, escolha a data do primeiro pagamento.');
-    const label = f.label.value.trim();
-    const remind = Number(f.remind.value);
-    if (p) {
-      Object.assign(p, { label, amount, due, paid: f.paid.checked, remind, paidOn: f.paid.checked ? (p.paid && p.paidOn ? p.paidOn : todayStr()) : '' });
-    } else {
-      for (let i = 0; i < repeat; i++) {
-        const paid = f.paid.checked && i === 0;
-        s.payments.push({ id: uid(), label: repeat > 1 ? `${label || 'Prestação'} ${i + 1}/${repeat}` : label, amount, due: due ? addMonths(due, i) : '', paid, paidOn: paid ? todayStr() : '', remind });
-      }
-    }
-    if (s.todo) { s.todo = false; s.deadline = ''; } // um pagamento significa que a rubrica já começou
-    return p ? 'Pagamento guardado' : repeat > 1 ? `${repeat} pagamentos adicionados` : 'Pagamento adicionado';
-  }, p && (() => { s0.payments = s0.payments.filter((x) => x.id !== pid); return 'Pagamento apagado'; }));
-  const adapt = () => {
-    $('#remindBox').hidden = form.paid.checked || !form.due.value;
-    if (form.repeat) { form.repeat.disabled = form.paid.checked; if (form.paid.checked) form.repeat.value = '1'; }
-  };
-  form.paid.onchange = form.due.oninput = adapt;
-  adapt();
-  // ao mudar de rubrica, sugere o que ainda falta distribuir (se o valor ainda não foi mexido)
-  if (form.sid) {
-    form.amount.oninput = () => { form.amount.dataset.touched = '1'; };
-    form.sid.onchange = () => { if (!form.amount.dataset.touched) { const v = suggest(supplier(form.sid.value)); form.amount.value = v ? moneyInput(v) : ''; } };
-  }
-}
-
-function eventDialog(eid) {
-  const e = eid && state.events.find((x) => x.id === eid);
-  openDialog(`<h4>${e ? 'Editar evento' : 'Novo evento'}</h4>
-    ${field('O quê', 'title', e?.title, 'required placeholder="Ex.: Reunião com a florista" autocomplete="off"')}
-    <div class="two">
-      ${field('Data', 'date', e?.date || '', 'type="date" required')}
-      ${field('Hora (opcional)', 'time', e?.time || '', 'type="time"')}
-    </div>
-    ${quick('date', QD)}
-    ${remindSelect(e?.remind ?? 1)}
-    ${buttons({ del: !!e })}`, (f) => {
-    const title = f.title.value.trim();
-    if (!title) return fail('Diga o que é o evento.');
-    if (!validDate(f.date.value)) return fail('Escolha a data.');
-    const data = { title, date: f.date.value, time: f.time.value, remind: Number(f.remind.value) };
-    if (e) Object.assign(e, data);
-    else state.events.push({ id: uid(), ...data });
-    return e ? 'Guardado' : 'Evento adicionado';
-  }, e && (() => { state.events = state.events.filter((x) => x.id !== eid); return 'Evento apagado'; }));
-}
-
-/* O botão «Adicionar»: uma só porta de entrada, com o que é mais provável em cima. */
-function addSheet() {
-  const choice = (cls, ic, name, hint, act) => `<button type="button" class="choice ${cls}" data-open="${act}"><span class="ic">${ic}</span><span><b>${name}</b><small>${hint}</small></span></button>`;
-  openDialog(`<h4>Adicionar</h4><div class="choices">
-    ${choice('', '€', 'Pagamento', 'Uma prestação, com valor e data', 'pay')}
-    ${choice('r', '+', 'Rubrica', 'Um fornecedor ou despesa, com o total', 'sup')}
-    ${choice('t', '⚑', 'Tarefa com prazo', 'Uma rubrica que ainda não começou', 'task')}
-    ${choice('e', '☆', 'Evento', 'Prova, reunião, visita…', 'event')}
-  </div><div class="actions"><button type="button" class="btn ghost" data-dlg="cancel">Fechar</button></div>`, null);
-}
-
-/* ---------- anular ---------- */
-let toastTimer;
-function toast(msg, undo) {
-  const t = $('#toast');
-  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button" data-action="undo">Anular</button>' : ''}`;
-  t.undo = undo;
-  t.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 6500);
-}
-const undoTo = (snap) => () => { state = JSON.parse(snap); save(); render(); };
-// altera, guarda e dá 6 segundos para anular — por isso não pedimos confirmação para quase nada
-function change(msg, fn) {
-  const snap = JSON.stringify(state);
-  if (fn() === false) return;
-  save();
-  render();
-  toast(msg, undoTo(snap));
-}
-
-form.addEventListener('submit', (ev) => {
-  ev.preventDefault();
-  if (!dlgSubmit) return;
-  const snap = JSON.stringify(state);
-  const msg = dlgSubmit(form, ev.submitter);
-  if (!msg) return;
-  const after = form.after;
-  dlg.close();
-  save();
-  render();
-  toast(msg, undoTo(snap));
-  if (after) after();
+$('#addCost').addEventListener('click', () => {
+  const r = newRow();
+  ui.editing.rows.push(r);
+  renderRows(r.key);
+  $('#costRows').lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
-form.addEventListener('click', (ev) => {
-  const b = ev.target.closest('button');
+$('#costRows').addEventListener('input', (e) => {
+  const row = e.target.closest('.crow'), f = e.target.dataset.f;
+  if (!row || !f) return;
+  const r = ui.editing.rows.find((x) => x.key === row.dataset.key);
+  r[f] = f === 'paid' ? e.target.checked : e.target.value;
+  $('#sdTotal').textContent = eur(rowsTotal());
+});
+$('#costRows').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rm]');
   if (!b) return;
-  const d = b.dataset;
-  if (d.dlg === 'cancel') dlg.close();
-  else if (d.dlg === 'delete') {
-    const snap = JSON.stringify(state);
-    const msg = form.onDelete && form.onDelete();
-    if (!msg) return;
-    dlg.close();
-    save();
-    render();
-    toast(msg, undoTo(snap));
-  } else if (d.open) {
-    ({ pay: () => paymentDialog(), sup: () => supplierDialog(), task: () => supplierDialog(null, { todo: true }), event: () => eventDialog() })[d.open]();
-  } else if (d.qd !== undefined) {
-    const input = form.elements[d.for];
-    input.value = addDays(todayStr(), Number(d.qd));
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  } else if (d.ql) {
-    form.label.value = d.ql;
-    form.label.focus();
-  }
+  ui.editing.rows = ui.editing.rows.filter((x) => x.key !== b.dataset.rm);
+  renderRows();
 });
-// toque fora da janela fecha-a
-dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
 
-/* ---------- ações ---------- */
-const payOf = (sid, pid) => supplier(sid)?.payments.find((x) => x.id === pid);
-function togglePay(sid, pid) {
-  const p = payOf(sid, pid);
-  if (!p) return;
-  change(p.paid ? 'Marcado como por pagar' : 'Marcado como pago ✓', () => {
-    p.paid = !p.paid;
-    p.paidOn = p.paid ? todayStr() : '';
-  });
-}
-function startSup(sid) {
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fail = (m) => { $('#sdErr').textContent = m; };
+  const name = form.name.value.replace(/\s+/g, ' ').trim();
+  if (!name) return fail('Indique o tipo de fornecedor.');
+  const costs = [];
+  for (const [i, r] of ui.editing.rows.entries()) {
+    if (!r.amount.trim() && !r.due && !r.label.trim()) continue; // linha vazia: ignora
+    const amount = parseMoney(r.amount);
+    if (Number.isNaN(amount) || amount <= 0) return fail(`Indique o valor do custo ${i + 1} (ex.: 350 ou 1250,50).`);
+    if (r.due && !validDate(r.due)) return fail(`A data do custo ${i + 1} não é válida.`);
+    costs.push({ id: r.id || uid(), amount, due: r.due || '', paid: r.paid, label: r.label.replace(/\s+/g, ' ').trim() });
+  }
+  let s = ui.editing.id && supplier(ui.editing.id);
+  if (!s) { s = { id: uid(), name, vendor: '', total: 0, payments: [] }; state.suppliers.push(s); }
+  const old = new Map((s.payments || []).map((p) => [p.id, p]));
+  s.name = name;
+  s.payments = costs.map((c) => ({ label: '', remind: -1, ...old.get(c.id), ...c })); // mantém o que a página antiga guardou (etiqueta, alarme)
+  s.total = costs.reduce((a, c) => a + c.amount, 0);
+  if (s.total > 0) s.todo = false;
+  closeDlg();
+  save();
+  render();
+});
+$('#sdRemove').addEventListener('click', () => {
+  const s = ui.editing && supplier(ui.editing.id);
+  if (!s || !confirm(`Remover ${s.name}?`)) return;
+  state.suppliers = state.suppliers.filter((x) => x.id !== s.id);
+  closeDlg();
+  save();
+  render();
+});
+form.addEventListener('input', () => { $('#sdErr').textContent = ''; });
+$('#addSup').addEventListener('click', () => openSupplier(null));
+/* tocar na bolinha de um custo marca-o como pago (ou volta a «por pagar») sem abrir a janela */
+function togglePaid(sid, cid) {
   const s = supplier(sid);
   if (!s) return;
-  change(`«${s.name}» já começou`, () => { s.todo = false; s.deadline = ''; });
-}
-const findItem = (kind, id) => agendaItems().find((i) => i.kind === kind && i.id === id);
-
-document.addEventListener('click', (ev) => {
-  const b = ev.target.closest('[data-action]');
-  if (!b) return;
-  const d = b.dataset;
-  switch (d.action) {
-    case 'tab': ui.tab = d.t; try { localStorage.setItem('casamento-forn-tab', d.t); } catch {} applyTab(); scrollTo({ top: 0 }); break;
-    case 'filter': ui.filter = d.f; renderSuppliers(); break;
-    case 'toggleSup': ui.flip.has(d.sid) ? ui.flip.delete(d.sid) : ui.flip.add(d.sid); renderSuppliers(); break;
-    case 'agendaAll': ui.agendaAll = !ui.agendaAll; renderAgenda(agendaItems()); break;
-    case 'add': if (EDIT) addSheet(); break;
-    case 'addSup': if (EDIT) supplierDialog(); break;
-    case 'addTask': if (EDIT) supplierDialog(null, { todo: true }); break;
-    case 'editSup': if (EDIT) supplierDialog(d.sid); break;
-    case 'startSup': if (EDIT) startSup(d.sid); break;
-    case 'addPay': if (EDIT) paymentDialog(d.sid); break;
-    case 'editPay': if (EDIT) paymentDialog(d.sid, d.pid); break;
-    case 'editEvent': if (EDIT) eventDialog(d.eid); break;
-    case 'togglePay': if (EDIT) togglePay(d.sid, d.pid); break;
-    case 'undo': { const t = $('#toast'); t.hidden = true; if (t.undo) t.undo(); break; }
-    case 'ics': { const it = findItem(d.kind, d.id); if (it) downloadIcs([it], 'casamento-' + d.kind); break; }
-    case 'icsAll': downloadIcs(agendaItems().filter(upcoming), 'casamento-agenda'); break;
+  let p = (s.payments || []).find((x) => x.id === cid);
+  if (!p) { // o restante de dados antigos (custo sem data) passa a ser um custo a sério
+    const rest = (s.total || 0) - sumOf(s);
+    if (rest <= 0) return;
+    p = { id: uid(), label: '', remind: -1, amount: rest, due: '', paid: false };
+    (s.payments = s.payments || []).push(p);
   }
+  p.paid = !p.paid;
+  s.total = Math.max(s.total || 0, sumOf(s));
+  save();
+  render();
+}
+$('#list').addEventListener('click', (e) => {
+  if (!EDIT) return;
+  const t = e.target.closest('.tick[data-sid]');
+  if (t) { togglePaid(t.dataset.sid, t.dataset.cid); return; }
+  const c = e.target.closest('.sup');
+  if (c) openSupplier(c.dataset.id);
+});
+$('#list').addEventListener('keydown', (e) => {
+  if (!EDIT || (e.key !== 'Enter' && e.key !== ' ')) return;
+  const t = e.target.closest('.tick[data-sid]');
+  if (t) { e.preventDefault(); togglePaid(t.dataset.sid, t.dataset.cid); return; }
+  const c = e.target.closest('.sup');
+  if (c) { e.preventDefault(); openSupplier(c.dataset.id); }
 });
 
 render();
-// reavalia de minuto a minuto: "hoje", "em atraso" e os alarmes mudam sozinhos à meia-noite
-setInterval(() => { if (!dlg.open) render(); }, 60000);
+setStatus('saving');
 </script>
 </body>
 </html>

@@ -143,7 +143,22 @@
   summary::-webkit-details-marker { display: none; }
   summary::before { content: '+'; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); font-weight: 600; transition: transform .2s; }
   details[open] summary::before { content: '–'; }
-  details textarea { width: 100%; min-height: 110px; margin: 10px 0; resize: vertical; }
+  /* cartão «Adicionar convidado»: fechado por defeito, abre ao tocar no título */
+  details.addcard { margin-top: 0; padding: 0; border-top: 1px solid var(--line); }
+  .addcard > summary {
+    display: flex; align-items: center; gap: 8px; padding: 14px 18px; cursor: pointer; color: var(--ink);
+    font: 600 19px/1.2 var(--serif); letter-spacing: .01em;
+  }
+  .addcard > summary::before, .addcard[open] > summary::before { content: none; display: none; }
+  .addcard > summary > svg:first-child { color: var(--gold); flex: none; }
+  .addcard > summary .chev { margin-left: auto; color: var(--muted); transition: transform .2s; flex: none; }
+  .addcard[open] > summary .chev { transform: rotate(180deg); }
+  .addcard[open] > summary { padding-bottom: 8px; }
+  .addcard > form, .addcard > .err { margin-inline: 18px; }
+  .addcard > form { margin-bottom: 4px; }
+  .addcard > .err { margin-bottom: 14px; }
+  .addcard label em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .addcard .sugg.tbl:not(:empty)::before { content: 'Mesas:'; }
 
   /* sala (esquerda) */
   .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 12px; }
@@ -194,8 +209,6 @@
   .stat.share { cursor: pointer; font: 600 12px var(--sans); color: var(--accent-deep); }
   .stat.share:hover { border-color: var(--accent); background: var(--accent-soft); }
   @media (max-width: 640px) { .stat.share .tx { display: none; } .stat.share { padding: 6px 9px; } }
-  .stat.mode[role=button] { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 5px; }
-  .stat.mode.locked { color: #b4443e; background: #fde4e1; border-color: #f2b8b2; }
   .stat.mode { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-deep); background: var(--gold-soft); border-color: rgba(195, 160, 74, .45); }
   body.view .edit-only { display: none !important; }
   body.view .rt { cursor: pointer; }
@@ -369,13 +382,15 @@
   dialog#guestDlg[open] { animation: rise .18s ease-out; }
   dialog#guestDlg::backdrop { background: rgba(47, 37, 40, .45); backdrop-filter: blur(2px); }
   #guestEditForm { display: grid; gap: 14px; padding: 20px 20px 18px; }
-  #guestEditForm h4 { margin: 0; font: 600 22px/1.1 var(--serif); }
+  #guestEditForm h4 { margin: 0; font: 600 22px/1.1 var(--serif); outline: none; }
   #guestEditForm input { width: 100%; }
   #guestEditForm .sugg { margin-top: 2px; }
   #guestEditForm .sugg.tbl:not(:empty)::before { content: 'Mesas:'; }
   #guestEditForm .err { margin: 0; min-height: 0; }
+  button.btn.danger { background: var(--pink-soft); color: var(--danger); border-color: rgba(184, 50, 90, .35); box-shadow: none; }
+  button.btn.danger:hover { background: #f9dbe6; box-shadow: none; }
   .gdactions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 2px; }
-  .gdactions button { min-height: 44px; min-width: 104px; }
+  .gdactions button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 8px; }
   .sugg {  flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .sugg:not(:empty)::before { content: 'Grupos existentes:'; font-size: 11.5px; color: var(--muted); margin-right: 2px; }
   .gchip { font: inherit; font-size: 12px; cursor: pointer; padding: 3px 11px; border-radius: 999px; border: 1px solid var(--bd, #aaa); background: var(--bg-c, #eee); color: var(--ink); transition: transform .12s; }
@@ -420,6 +435,7 @@
     .zoomctl button { height: 36px; min-width: 36px; padding: 0 8px; }
     .zoomctl #zoomVal { min-width: 46px; }
     .toggle { padding: 8px 12px 8px 9px; gap: 7px; font-size: 12.5px; }
+    .stage .edit-only { display: none !important; }
     .addtable .fab { width: 46px; height: 46px; padding: 0; justify-content: center; flex: none; }
     .addtable .fab .tx { display: none; }
     /* telemóvel: a lista de convidados é a página; a sala fica escondida à direita e desliza para o ecrã */
@@ -528,33 +544,29 @@
 
   <!-- CONVIDADOS -->
   <aside class="side" id="side">
-    <div class="card edit-only">
-      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/><path d="M19 8v6M16 11h6"/></svg>Adicionar convidado</h3>
-      <form class="row" id="guestForm">
+    <details class="card edit-only addcard" id="addCard">
+      <summary>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/><path d="M19 8v6M16 11h6"/></svg>
+        Adicionar convidado
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <form class="row" id="guestForm" autocomplete="off">
         <label>Nome
           <input name="name" required placeholder="Ex.: Maria Silva" autocomplete="off">
         </label>
-        <label>Grupo
-          <input name="group" list="groups" placeholder="Ex.: Família da noiva" autocomplete="off">
+        <label>De quem é
+          <input name="group" list="groups" placeholder="Ex.: Noiva" autocomplete="off">
           <datalist id="groups"></datalist>
         </label>
-        <button class="btn" type="submit">Adicionar</button>
         <div class="sugg" data-sugg></div>
+        <label><span>Mesa <em>(opcional)</em></span>
+          <input name="table" maxlength="60" placeholder="Sem mesa" autocomplete="off">
+        </label>
+        <div class="sugg tbl" id="addTables"></div>
+        <button class="btn" type="submit">Adicionar</button>
       </form>
       <p class="err" id="guestErr" role="alert"></p>
-      <details>
-        <summary>Adicionar vários de uma vez</summary>
-        <form id="bulkForm">
-          <textarea name="names" placeholder="Um nome por linha"></textarea>
-          <label>Grupo (para todos)
-            <input name="group" list="groups" placeholder="Opcional" autocomplete="off">
-          </label>
-          <div class="sugg" data-sugg style="margin-top:6px"></div>
-          <p><button class="btn" type="submit">Adicionar todos</button></p>
-          <p class="err" id="bulkErr" role="alert"></p>
-        </form>
-      </details>
-    </div>
+    </details>
 
         <div class="card listcard" id="unassignedDrop">
       <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.5 2.6 3.5 5.2"/></svg>Convidados <span class="count" id="guestCount">0</span></h3>
@@ -570,7 +582,7 @@
 </main>
 <dialog id="guestDlg" aria-labelledby="gdTitle">
   <form id="guestEditForm" novalidate autocomplete="off">
-    <h4 id="gdTitle">Editar convidado</h4>
+    <h4 id="gdTitle" tabindex="-1" autofocus>Editar convidado</h4>
     <label>Nome
       <input name="name" maxlength="60" autocomplete="off" placeholder="Nome do convidado">
     </label>
@@ -584,6 +596,7 @@
     </label>
     <p class="err" id="gdErr" role="alert"></p>
     <div class="gdactions">
+      <button type="button" class="btn danger" id="gdRemove">Remover</button>
       <button type="button" class="btn ghost" id="gdCancel">Cancelar</button>
       <button type="submit" class="btn">Guardar</button>
     </div>
@@ -624,32 +637,13 @@ const KEY = 'casamento-convidados-v1';
 // /admin injecta { path } com o documento-chave; a página normal fica sem ele e só consegue ler
 const ADMIN = window.ADMIN;
 const CAN_EDIT = !!ADMIN; // tem a chave de escrita (sincronização)
-// As mesas arrastam-se com facilidade: com a chave, a edição começa bloqueada e ativa-se no botão do topo.
-let EDIT = false;
-const LOCK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const PEN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>';
-const modeEl = document.getElementById('mode');
-function paintMode() {
-  document.body.classList.toggle('view', !EDIT);
-  if (!CAN_EDIT) { modeEl.textContent = 'Só visualização'; return; }
-  modeEl.innerHTML = EDIT ? `${PEN} A editar` : `${LOCK} Bloqueado`;
-  modeEl.classList.toggle('locked', !EDIT);
-  modeEl.setAttribute('aria-pressed', String(EDIT));
-  modeEl.title = EDIT ? 'Toque para bloquear a edição' : 'Toque para ativar a edição';
-}
-if (CAN_EDIT) {
-  modeEl.setAttribute('role', 'button');
-  modeEl.tabIndex = 0;
-  const toggle = () => {
-    EDIT = !EDIT;
-    if (!EDIT) { ui.selected = null; ui.renaming = false; }
-    paintMode();
-    render();
-  };
-  modeEl.addEventListener('click', toggle);
-  modeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-}
-paintMode();
+const EDIT = CAN_EDIT;
+/* Em telemóvel a sala é só para ver: não se mexe em mesas, lugares nem em barras de edição (toques sem querer).
+   Para editar no telemóvel usa-se a lista de convidados (janela de edição, ou arrastar um convidado para uma mesa). */
+const phone = matchMedia('(max-width: 900px)');
+const roomEdit = () => EDIT && !phone.matches;
+document.body.classList.toggle('view', !EDIT);
+document.getElementById('mode').textContent = EDIT ? 'Modo edição' : 'Só visualização';
 
 function load() {
   try {
@@ -1033,7 +1027,6 @@ function renderGuests() {
   const groups = [...counts.keys()].filter(Boolean).sort(collator.compare);
   $('#groups').innerHTML = groups.map((g) => `<option value="${esc(g)}">`).join('');
   renderSugg($('#guestForm'));
-  renderSugg($('#bulkForm'));
 
   if (ui.group && ui.group !== NO_GROUP && !counts.has(ui.group)) ui.group = null;
   if (ui.group === NO_GROUP && !counts.has('')) ui.group = null;
@@ -1061,7 +1054,6 @@ function renderGuests() {
       <li ${EDIT ? `draggable="true" data-guest-drag="${g.id}"` : ''} class="${t ? 'placed' : ''}" style="${colorStyle(g)}">
         <span class="dot"></span>
         <span class="gname"><span>${esc(g.name)}</span>${sub ? `<small>${sub}</small>` : ''}</span>
-        ${EDIT ? `<button class="icon" data-action="removeGuest" data-id="${g.id}" title="Remover" aria-label="Remover ${esc(g.name)}">✕</button>` : ''}
       </li>`;
       }).join('')
     : `<li class="empty" style="display:block;cursor:default">${state.guests.length ? 'Nenhum resultado.' : EDIT ? 'Ainda não há convidados. Adicione o primeiro acima.' : 'Ainda não há convidados.'}</li>`;
@@ -1098,7 +1090,7 @@ function renderRoom() {
   const prev = snapshotRoom();
   let maxX = 0, maxY = 0;
   spread = computeSpread();
-  const ghosts = EDIT ? ghostSlots().map((p) => {
+  const ghosts = roomEdit() ? ghostSlots().map((p) => {
     const G = 132; // tamanho de uma mesa de 9 lugares
     maxX = Math.max(maxX, p.x * spread.x + OX + G);
     maxY = Math.max(maxY, p.y * spread.y + OY + G);
@@ -1114,7 +1106,7 @@ function renderRoom() {
     const seatsHtml = L.seats.map((s, i) => {
       const g = people[i];
       return g
-        ? `<div class="seat filled ${inGroup(g) ? '' : 'dim'}" data-k="s:${t.id}:${i}" ${EDIT ? `draggable="true" data-guest-drag="${g.id}"` : ''} title="${esc(g.name)}" style="left:${s.x}px;top:${s.y}px;${colorStyle(g)}">${esc(initials(g.name))}</div>`
+        ? `<div class="seat filled ${inGroup(g) ? '' : 'dim'}" data-k="s:${t.id}:${i}" ${roomEdit() ? `draggable="true" data-guest-drag="${g.id}"` : ''} title="${esc(g.name)}" style="left:${s.x}px;top:${s.y}px;${colorStyle(g)}">${esc(initials(g.name))}</div>`
         : `<div class="seat" data-k="s:${t.id}:${i}" style="left:${s.x}px;top:${s.y}px"></div>`;
     }).join('') + (names ? L.seats.map((s, i) => (people[i] ? seatLabel(s, people[i], `l:${t.id}:${i}`) : '')).join('') : '');
     const b = L.body;
@@ -1161,42 +1153,34 @@ document.addEventListener('click', (e) => {
 
 $('#guestForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const f = e.target;
+  const f = e.target, show = (m) => { $('#guestErr').textContent = m || ''; };
+  const r = resolveTable(f.table.value, null); // a mesa é opcional; valida-se antes, para não ficar um convidado a meio
+  if (r.error) { show(r.error); return; }
   const err = addGuest(f.name.value, f.group.value);
-  $('#guestErr').textContent = err || '';
+  show(err);
   if (err) { f.name.focus(); f.name.select(); return; }
-  f.name.value = '';
+  if (r.target) {
+    if (r.grow) r.target.seats++;
+    state.guests[state.guests.length - 1].tableId = r.target.id;
+  }
+  f.name.value = ''; // o grupo e a mesa ficam, para juntar vários convidados seguidos
+  $('#addTables').innerHTML = '';
   f.name.focus();
   commit();
 });
 $('#guestForm').addEventListener('input', (e) => {
   $('#guestErr').textContent = '';
   if (e.target.name === 'group') renderSugg(e.currentTarget);
+  if (e.target.name === 'table') suggestTables(e.target, $('#addTables'), null);
 });
-
-$('#bulkForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const f = e.target;
-  const names = f.names.value.split('\n').map(clean).filter(Boolean);
-  const seen = new Set();
-  const dups = [];
-  for (const n of names) {
-    if (nameTaken(n) || seen.has(norm(n))) dups.push(n);
-    seen.add(norm(n));
-  }
-  if (dups.length) {
-    $('#bulkErr').textContent = `Já na lista (ou repetido): ${[...new Set(dups)].join(', ')}. Não foi adicionado ninguém.`;
-    return;
-  }
-  $('#bulkErr').textContent = '';
-  const group = canonGroup(f.group.value);
-  names.forEach((n) => addGuest(n, group));
-  f.reset();
-  commit();
+$('#guestForm').addEventListener('focusin', (e) => {
+  if (e.target.name === 'table') suggestTables(e.target, $('#addTables'), null);
 });
-$('#bulkForm').addEventListener('input', (e) => {
-  $('#bulkErr').textContent = '';
-  if (e.target.name === 'group') renderSugg(e.currentTarget);
+$('#guestForm').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pick-table]');
+  if (!b) return;
+  $('#guestForm').table.value = table(b.dataset.pickTable).name;
+  $('#addTables').innerHTML = '';
 });
 
 $('#tableForm').addEventListener('submit', (e) => {
@@ -1217,13 +1201,12 @@ function setPanel(open) {
   try { localStorage.setItem('casamento-menu', open ? '1' : '0'); } catch {}
 }
 /* telemóvel: a sala desliza da direita por cima da lista (ver «.stage» no CSS) */
-const phone = matchMedia('(max-width: 900px)');
 function setRoom(open) {
   document.body.classList.toggle('room-open', open && phone.matches);
   $('#roomTab').setAttribute('aria-expanded', String(open && phone.matches));
 }
 $('#roomTab').addEventListener('click', () => setRoom(true));
-phone.addEventListener('change', () => setRoom(false));
+phone.addEventListener('change', () => { setRoom(false); renderRoom(); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.body.classList.contains('room-open') && !ui.renaming && !e.target.closest?.('input, textarea, select')) setRoom(false);
 });
@@ -1344,12 +1327,12 @@ room.addEventListener('pointerdown', (e) => {
   if (ui.renaming) document.activeElement.blur();
   if (!el && ui.selected) { bgTap = { x: e.clientX, y: e.clientY }; return; }
   if (!el || e.target.closest('.seat.filled')) return;
-  if (EDIT && e.target.closest('.tbody small') && ui.selected === el.dataset.table) { e.preventDefault(); startSeatsEdit(); return; }
+  if (roomEdit() && e.target.closest('.tbody small') && ui.selected === el.dataset.table) { e.preventDefault(); startSeatsEdit(); return; }
   const t = table(el.dataset.table);
   const d = drag = { el, t, sx: e.clientX, sy: e.clientY, l: el.offsetLeft, tp: el.offsetTop, moved: false, over: null, touch: e.pointerType === 'touch', armed: false };
   if (!d.touch) { el.setPointerCapture(e.pointerId); return; }
   /* dedo: tocar seleciona, deslizar faz scroll da sala (nativo) e só segurar um instante «pega» na mesa para a mover */
-  if (EDIT) d.timer = setTimeout(() => {
+  if (roomEdit()) d.timer = setTimeout(() => {
     if (drag !== d) return;
     d.armed = true;
     el.classList.add('lifted');
@@ -1365,7 +1348,7 @@ room.addEventListener('pointermove', (e) => {
     if (Math.hypot(dx, dy) > 8) { clearTimeout(drag.timer); drag = null; }
     return;
   }
-  if (!EDIT) return;
+  if (!roomEdit()) return;
   if (!drag.moved && Math.hypot(dx, dy) < 4) return;
   drag.moved = true;
   drag.el.classList.add('dragging');
@@ -1441,14 +1424,26 @@ function tableMatches(q) {
   return all.filter((x) => !k || x.n.includes(k))
     .sort((a, b) => (b.n.startsWith(k) - a.n.startsWith(k)) || collator.compare(a.t.name, b.t.name)).map((x) => x.t);
 }
-function renderTableSugg() {
-  const q = gForm.table.value, k = norm(q);
+/* a mesa escrita num campo → a mesa certa (nome igual, ou a única que contém o texto). Não altera nada. */
+function resolveTable(q, curId) {
+  q = clean(q);
+  if (!q) return { target: null };
+  const near = tableMatches(q);
+  const target = state.tables.find((t) => norm(t.name) === norm(q)) || (near.length === 1 ? near[0] : null);
+  if (!target) return { error: near.length ? 'Escolha uma das mesas sugeridas.' : `Não existe nenhuma mesa “${q}”.` };
+  const full = target.id !== curId && seated(target.id).length >= target.seats;
+  if (full && (target.manual || target.seats >= MAX_SEATS)) return { error: `${target.name} está cheia (${target.seats} lugares).` };
+  return { target, grow: full }; // grow: a mesa ganha mais um lugar (até ao máximo)
+}
+function suggestTables(input, box, curId) {
+  const q = input.value, k = norm(q);
   const list = tableMatches(q).filter((t) => norm(t.name) !== k).slice(0, 8);
-  $('#gdTables').innerHTML = list.map((t) => {
-    const full = seated(t.id).length >= t.seats && t.id !== editing?.tableId;
+  box.innerHTML = list.map((t) => {
+    const full = seated(t.id).length >= t.seats && t.id !== curId;
     return `<button type="button" class="gchip" data-pick-table="${t.id}" style="--bd:var(--gold);--bg-c:var(--gold-soft)${full ? ';opacity:.55' : ''}">${esc(t.name)} · ${seated(t.id).length}/${t.seats}</button>`;
   }).join('');
 }
+const renderTableSugg = () => suggestTables(gForm.table, $('#gdTables'), editing?.tableId);
 function openGuestEdit(id) {
   const g = guest(id);
   if (!g || ui.renaming) return;
@@ -1460,9 +1455,7 @@ function openGuestEdit(id) {
   $('#gdErr').textContent = '';
   renderSugg(gForm);
   $('#gdTables').innerHTML = '';
-  dlg.showModal();
-  gForm.name.focus();
-  gForm.name.select();
+  dlg.showModal(); // o foco vai para o título (autofocus): nada fica selecionado nem abre o teclado até tocar num campo
 }
 function closeGuestEdit() {
   if (dlg.open) dlg.close();
@@ -1470,6 +1463,12 @@ function closeGuestEdit() {
 dlg.addEventListener('close', () => { editing = null; ui.renaming = false; renderGuests(); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) closeGuestEdit(); }); // tocar fora = cancelar
 $('#gdCancel').addEventListener('click', closeGuestEdit);
+$('#gdRemove').addEventListener('click', () => {
+  const g = editing;
+  if (!g) return;
+  removeGuest(g.id); // pede confirmação
+  if (!guest(g.id)) closeGuestEdit();
+});
 gForm.group.addEventListener('input', () => renderSugg(gForm));
 gForm.table.addEventListener('input', renderTableSugg);
 gForm.table.addEventListener('focus', renderTableSugg);
@@ -1487,18 +1486,10 @@ gForm.addEventListener('submit', (e) => {
   const name = clean(gForm.name.value);
   if (!name) return fail('Indique um nome.');
   if (norm(name) !== norm(g.name) && nameTaken(name)) return fail(`“${name}” já está na lista.`);
-  let target = null;
-  const q = clean(gForm.table.value);
-  if (q) {
-    const exact = state.tables.find((t) => norm(t.name) === norm(q));
-    const near = tableMatches(q);
-    target = exact || (near.length === 1 ? near[0] : null);
-    if (!target) return fail(near.length ? 'Escolha uma das mesas sugeridas.' : `Não existe nenhuma mesa “${q}”.`);
-    if (target.id !== g.tableId && seated(target.id).length >= target.seats) {
-      if (target.manual || target.seats >= MAX_SEATS) return fail(`${target.name} está cheia (${target.seats} lugares).`);
-      target.seats++;
-    }
-  }
+  const r = resolveTable(gForm.table.value, g.tableId);
+  if (r.error) return fail(r.error);
+  const target = r.target;
+  if (r.grow) target.seats++;
   const from = table(g.tableId), group = canonGroup(gForm.group.value);
   g.name = name;
   g.group = group;
@@ -1545,7 +1536,7 @@ function startRename(first, selectAll = false) {
   if (selectAll) input.select(); else input.setSelectionRange(input.value.length, input.value.length);
 }
 document.addEventListener('keydown', (e) => {
-  if (!EDIT || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  if (!roomEdit() || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
   e.preventDefault();
   startRename(e.key);
@@ -1563,7 +1554,7 @@ function removeTable(id, ask = false) {
   commit();
 }
 document.addEventListener('keydown', (e) => {
-  if ((e.key !== 'Delete' && e.key !== 'Backspace') || !EDIT || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((e.key !== 'Delete' && e.key !== 'Backspace') || !roomEdit() || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
   e.preventDefault();
   removeTable(ui.selected);
@@ -1614,7 +1605,7 @@ function startSeatsEdit() {
 }
 // Enter com uma mesa selecionada: definir o número de lugares
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || !EDIT || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'Enter' || !roomEdit() || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest?.('input, textarea, select, button, [contenteditable]')) return;
   e.preventDefault();
   startSeatsEdit();
@@ -1642,7 +1633,7 @@ $('#tableBar').addEventListener('click', (e) => {
   }
 });
 function renderTableBar() {
-  if (!EDIT) return;
+  if (!roomEdit()) { const b = $('#tableBar'); if (b) b.hidden = true; return; }
   const t = table(ui.selected), bar = $('#tableBar');
   bar.hidden = !t;
   if (!t) return;
@@ -1653,7 +1644,7 @@ function renderTableBar() {
   bar.querySelector('[data-tb=plus]').disabled = t.seats >= max;
 }
 document.addEventListener('keydown', (e) => {
-  if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !EDIT || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !roomEdit() || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
   const t = table(ui.selected);
   if (!t) return;

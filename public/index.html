@@ -129,7 +129,7 @@ if (EDIT) document.body.classList.add('edit');
 $('nav').innerHTML = TABS.map(t =>
   `<button type="button" data-id="${t.id}">${svg(t.icon)}<span>${t.label}<small>${t.sub}</small></span></button>`).join('');
 $('mode').innerHTML = EDIT
-  ? '<b>Modo editor</b><span>As alterações guardam-se sozinhas. Nos convidados, a edição ativa-se no botão do topo.</span><a href="/ver" target="_blank" rel="noopener">Abrir vista de leitura</a>'
+  ? '<b>Modo editor</b><span>As alterações guardam-se sozinhas.</span><a href="/ver" target="_blank" rel="noopener">Abrir vista de leitura</a>'
   : '<b>Só leitura</b><span>Para consultar. Não é possível alterar nada aqui.</span>';
 
 const frames = {}; // cada página carrega à primeira visita e fica viva (mantém a sincronização)
