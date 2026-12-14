@@ -100,13 +100,20 @@
   @media (max-height: 700px) { .chip figcaption { padding: 4px 10px 5px; } .chip small { display: none; } }
   /* cabeçalho: modo à esquerda, botões à direita */
   .bar {
-    position: relative; flex: none; height: var(--bar); display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    position: relative; flex: none; height: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 12px;
     background: rgba(255, 253, 249, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
   }
   .bar::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; opacity: .7;
     background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--gold) 50%, var(--pink) 80%, transparent);
   }
+  .bar .acts { justify-self: end; display: flex; align-items: center; gap: 8px; }
+  .ttl { margin: 0; text-align: center; white-space: nowrap; font: 600 clamp(13px, 4vw, 26px)/1.1 var(--serif); letter-spacing: .01em; color: var(--ink); }
+  .ttl .c { color: #FF4F7B; }
+  .ttl .m { color: #2AA3A6; }
+  .ttl .a { color: #F2B51D; font-weight: 700; padding: 0 .06em; }
+  @media (max-width: 380px) { .pill.account.guest svg { display: none; } } /* ecrãs muito estreitos: o «Entrar» perde o ícone para o título ficar centrado */
+  @media (max-width: 340px) { .bar .acts { gap: 6px; } .bar .acts .pill.share, .bar .acts .pill.account { padding: 6px 7px; } .bar .acts .pill.account.guest { padding: 6px 12px; } }
   .pill {
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 14px; cursor: pointer; white-space: nowrap;
     font: 600 12px var(--sans); color: var(--muted); background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(74, 52, 40, .08);
@@ -129,8 +136,12 @@
 <body>
 <nav><a href="/">&larr; Voltar à app</a></nav>
 <header class="bar">
+  <span class="sp"></span>
+  <h1 class="ttl">Casamento <span class="c">Carolina</span><span class="a">&amp;</span><span class="m">Miguel</span></h1>
+  <div class="acts">
   <button type="button" class="pill share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
   <button type="button" class="pill account" id="account" hidden title="Terminar sessão" aria-label="Terminar sessão"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span class="tx">Sair</span></button>
+  </div>
 </header>
 <main>
   <section class="card" aria-live="polite">
