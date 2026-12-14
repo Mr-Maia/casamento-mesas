@@ -90,10 +90,10 @@
   }
   a.stat { color: var(--ink); }
   a.stat:hover { border-color: var(--accent); color: var(--accent-deep); }
-  .stat.mode { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-deep); background: var(--gold-soft); border-color: rgba(195, 160, 74, .45); }
   .stat.account { cursor: pointer; font: 600 12px var(--sans); color: var(--muted); margin-left: auto; }
   .stat.share:not([hidden]) ~ .stat.account { margin-left: 0; }
-  .stat.account:hover { border-color: var(--danger); color: var(--danger); }
+  .stat.account:not(.guest) { color: #b8325a; background: #fceaf0; border-color: rgba(184, 50, 90, .4); }
+  .stat.account:not(.guest):hover { background: #f9d6e1; border-color: #b8325a; color: #a3254b; }
   .stat.account.guest { color: #fff; background: var(--accent); border-color: var(--accent-deep); }
   .stat.account.guest:hover { background: var(--accent-deep); color: #fff; border-color: var(--accent-deep); }
   @media (max-width: 640px) { .stat.account .tx { display: none; } .stat.account { padding: 6px 9px; } .stat.account.guest .tx { display: inline; } .stat.account.guest { padding: 6px 12px; } }
@@ -103,6 +103,7 @@
   .sync { font-size: 12px; font-weight: 500; }
   .sync.ok { color: var(--ok); border-color: rgba(63, 143, 110, .35); background: #f1f8f4; }
   .sync.err { color: var(--danger); border-color: rgba(184, 50, 90, .35); background: var(--pink-soft); }
+  .sync:not(.err) { display: none; } /* a nuvem só aparece quando há um problema (erro ou sem ligação) */
 
   main { max-width: 1180px; margin: 0 auto; padding: 18px 18px 120px; }
 
@@ -308,7 +309,6 @@
         <p>Fornecedores</p>
       </div>
     </div>
-    <span class="stat mode" id="mode"></span>
     <span class="stat sync" id="sync" title="Estado da sincronização"></span>
     <button type="button" class="stat share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
     <button type="button" class="stat account" id="account" hidden title="Terminar sessão" aria-label="Terminar sessão"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span class="tx">Sair</span></button>
@@ -406,7 +406,6 @@ if (CAN_EDIT) { const b = document.getElementById('share'); b.hidden = false; b.
 const DOC_PATH = ['fornecedores', '4910e2a1bb44f8f811ad49943b73d355'];
 const KEY = 'casamento-fornecedores-v1';
 document.body.classList.toggle('view', !EDIT);
-document.getElementById('mode').textContent = EDIT ? 'Edição' : 'Só leitura';
 
 const emptyState = () => ({ suppliers: [], events: [] });
 function load() {

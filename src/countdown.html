@@ -111,12 +111,12 @@
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 14px; cursor: pointer; white-space: nowrap;
     font: 600 12px var(--sans); color: var(--muted); background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(74, 52, 40, .08);
   }
-  .pill.mode { cursor: default; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-deep); background: var(--gold-soft); border-color: rgba(195, 160, 74, .45); box-shadow: none; }
   .pill.share { color: var(--accent-deep); margin-left: auto; }
   .pill.share:hover { border-color: var(--accent); background: var(--accent-soft); }
   .pill.account { margin-left: auto; }
   .pill.share:not([hidden]) ~ .pill.account { margin-left: 0; }
-  .pill.account:hover { border-color: var(--danger); color: var(--danger); }
+  .pill.account:not(.guest) { color: #b8325a; background: #fceaf0; border-color: rgba(184, 50, 90, .4); }
+  .pill.account:not(.guest):hover { background: #f9d6e1; border-color: #b8325a; color: #a3254b; }
   .pill.account.guest { color: #fff; background: var(--accent); border-color: var(--accent-deep); }
   .pill.account.guest:hover { background: var(--accent-deep); color: #fff; border-color: var(--accent-deep); }
   @media (max-width: 640px) { .pill.share .tx, .pill.account .tx { display: none; } .pill.share, .pill.account { padding: 6px 10px; } .pill.account.guest .tx { display: inline; } .pill.account.guest { padding: 6px 14px; } }
@@ -129,7 +129,6 @@
 <body>
 <nav><a href="/">&larr; Voltar à app</a></nav>
 <header class="bar">
-  <span class="pill mode" id="mode"></span>
   <button type="button" class="pill share" id="share" hidden title="Partilhar o link de leitura" aria-label="Partilhar o link de leitura"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="tx">Partilhar</span></button>
   <button type="button" class="pill account" id="account" hidden title="Terminar sessão" aria-label="Terminar sessão"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span class="tx">Sair</span></button>
 </header>
@@ -178,7 +177,6 @@ const user = await currentUser();
 if (!user || self === top) { (self === top ? location : top.location).replace('/'); await new Promise(() => {}); }
 const viewOnly = (() => { try { return top.location.pathname === '/ver'; } catch { return false; } })();
 const canEdit = isEditor(user) && !viewOnly;
-document.getElementById('mode').textContent = canEdit ? 'Modo edição' : 'Só visualização';
 if (canEdit) { const b = document.getElementById('share'); b.hidden = false; b.onclick = () => shareView(b); }
 {
   const b = document.getElementById('account');
