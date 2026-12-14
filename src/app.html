@@ -375,6 +375,9 @@
     background: var(--bg-c, #fff); border: 1.5px solid var(--bd, var(--accent)); box-shadow: var(--shadow-lg);
     transform: translate(-50%, -130%) scale(1.04);
   }
+  /* com uma janela aberta, a página de trás não faz scroll */
+  html.modal-open, html.modal-open body { overflow: hidden; }
+  dialog { overscroll-behavior: contain; }
   dialog#guestDlg {
     border: 0; padding: 0; border-radius: 20px; background: var(--card); color: var(--ink);
     width: min(420px, calc(100vw - 24px)); max-height: 92dvh; overflow: auto; box-shadow: var(--shadow-lg);
@@ -1455,12 +1458,16 @@ function openGuestEdit(id) {
   $('#gdErr').textContent = '';
   renderSugg(gForm);
   $('#gdTables').innerHTML = '';
+  lockPage(true);
   dlg.showModal(); // o foco vai para o título (autofocus): nada fica selecionado nem abre o teclado até tocar num campo
 }
 function closeGuestEdit() {
   if (dlg.open) dlg.close();
 }
-dlg.addEventListener('close', () => { editing = null; ui.renaming = false; renderGuests(); });
+const lockPage = (on) => document.documentElement.classList.toggle('modal-open', on);
+dlg.addEventListener('close', () => { lockPage(false); editing = null; ui.renaming = false; renderGuests(); });
+// tocar/rodar no fundo escurecido (fora da janela) não mexe na página
+for (const t of ['touchmove', 'wheel']) dlg.addEventListener(t, (e) => { if (e.target === dlg) e.preventDefault(); }, { passive: false });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) closeGuestEdit(); }); // tocar fora = cancelar
 $('#gdCancel').addEventListener('click', closeGuestEdit);
 $('#gdRemove').addEventListener('click', () => {

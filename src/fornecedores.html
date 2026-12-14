@@ -195,6 +195,10 @@
   }
   body.view .fab { display: none; }
 
+  /* com uma janela aberta, a página de trás não faz scroll */
+  html.modal-open, html.modal-open body { overflow: hidden; }
+  dialog { overscroll-behavior: contain; }
+
   /* janela de edição */
   dialog#supDlg {
     border: 0; padding: 0; border-radius: 20px; background: var(--card); color: var(--ink);
@@ -292,12 +296,12 @@
 
 <dialog id="supDlg" aria-labelledby="sdTitle">
   <form id="supForm" novalidate autocomplete="off">
-    <h4 id="sdTitle" tabindex="-1" autofocus>Novo fornecedor</h4>
+    <h4 id="sdTitle" tabindex="-1" autofocus>Nova tarefa</h4>
     <div class="kind" id="kindSwitch" role="tablist" aria-label="O que quer adicionar">
-      <button type="button" role="tab" data-kind="supplier" aria-selected="true">Fornecedor</button>
-      <button type="button" role="tab" data-kind="task" aria-selected="false">Tarefa</button>
+      <button type="button" role="tab" data-kind="task" aria-selected="true">Tarefa</button>
+      <button type="button" role="tab" data-kind="supplier" aria-selected="false">Fornecedor</button>
     </div>
-    <div id="supFields" class="fields">
+    <div id="supFields" class="fields" hidden>
       <label class="f">Tipo de fornecedor
         <input name="name" maxlength="60" list="types" placeholder="Ex.: Fotógrafo" autocomplete="off">
         <datalist id="types"></datalist>
@@ -307,7 +311,7 @@
       <button type="button" class="btn ghost" id="addCost">+ Adicionar custo</button>
       <div class="sdtotal"><span>Total</span><b id="sdTotal">0 €</b></div>
     </div>
-    <div id="taskFields" class="fields" hidden>
+    <div id="taskFields" class="fields">
       <label class="f">Tarefa
         <input name="tname" maxlength="80" placeholder="Ex.: Marcar a prova do menu" autocomplete="off">
       </label>
@@ -584,7 +588,7 @@ function setKind(kind) {
 function openSupplier(id) {
   const s = id ? supplier(id) : null;
   if (id && !s) return;
-  const kind = s && isTask(s) ? 'task' : 'supplier';
+  const kind = !s || isTask(s) ? 'task' : 'supplier'; // ao adicionar, começa em «Tarefa» (há o seletor para «Fornecedor»)
   ui.editing = { id: id || null, kind, rows: (s && kind === 'supplier' ? costsOf(s) : [{}]).map(newRow) };
   $('#sdRemove').hidden = !s;
   form.name.value = s && kind === 'supplier' ? s.name : '';
@@ -593,6 +597,7 @@ function openSupplier(id) {
   form.tdone.checked = !!(s && kind === 'task' && s.done);
   setKind(kind);
   renderRows();
+  lockPage(true);
   dlg.showModal(); // o foco vai para o título (autofocus): nada fica selecionado nem abre o teclado até tocar num campo
 }
 $('#kindSwitch').addEventListener('click', (e) => {
@@ -600,7 +605,10 @@ $('#kindSwitch').addEventListener('click', (e) => {
   if (b && ui.editing && !ui.editing.id) setKind(b.dataset.kind);
 });
 const closeDlg = () => { if (dlg.open) dlg.close(); };
-dlg.addEventListener('close', () => { ui.editing = null; render(); });
+const lockPage = (on) => document.documentElement.classList.toggle('modal-open', on);
+dlg.addEventListener('close', () => { lockPage(false); ui.editing = null; render(); });
+// tocar/rodar no fundo escurecido (fora da janela) não mexe na página
+for (const t of ['touchmove', 'wheel']) dlg.addEventListener(t, (e) => { if (e.target === dlg) e.preventDefault(); }, { passive: false });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(); }); // tocar fora = cancelar
 $('#sdCancel').addEventListener('click', closeDlg);
 
