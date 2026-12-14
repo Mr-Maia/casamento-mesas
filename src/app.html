@@ -852,6 +852,23 @@ function renderSugg(form) {
   box.innerHTML = groups.map((g) => `<button type="button" class="gchip" data-action="pickGroup" data-group="${esc(g)}" style="--bd:${colors(g).bd};--bg-c:${colors(g).bg}">${esc(g)}</button>`).join('');
 }
 
+/* muda o nome de um grupo em todos os convidados (e leva a cor); se já existir outro grupo com esse nome, juntam-se */
+function renameGroup(from, to) {
+  to = clean(to);
+  if (!to || to === from) return;
+  const target = canonGroup(to);
+  state.guests.forEach((g) => { if (g.group === from) g.group = target; });
+  state.groupColors = state.groupColors || [];
+  const old = state.groupColors.find((x) => x.group === from);
+  if (old) {
+    if (state.groupColors.some((x) => x.group === target)) state.groupColors = state.groupColors.filter((x) => x !== old);
+    else old.group = target;
+  }
+  ensureGroupColor(target);
+  if (ui.group === from) ui.group = target;
+  commit();
+}
+
 function removeGuest(id) {
   const g = guest(id);
   if (!g || !confirm(`Remover ${g.name}?`)) return;
@@ -1070,7 +1087,8 @@ function renderGuests() {
   $('#groupFilter').innerHTML = groups.length
     ? chip(null, 'Todos', state.guests.length) +
       groups.map((g) => chip(g, g, counts.get(g), colors(g), `${counts.get(g)} pessoas, ${seatedIn((x) => x.group === g)} com mesa`)).join('') +
-      (counts.has('') ? chip(NO_GROUP, 'Sem grupo', counts.get(''), colors(''), `${counts.get('')} pessoas`) : '')
+      (counts.has('') ? chip(NO_GROUP, 'Sem grupo', counts.get(''), colors(''), `${counts.get('')} pessoas`) : '') +
+      (EDIT && ui.group && ui.group !== NO_GROUP ? `<button type="button" class="fchip rename-group" data-action="renameGroup" title="Mudar o nome de todos os convidados de «${esc(ui.group)}»">✎ Renomear «${esc(ui.group)}»</button>` : '')
     : '';
 
   const q = norm(ui.search);
@@ -1172,6 +1190,13 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const id = b.dataset.id;
   switch (b.dataset.action) {
+    case 'renameGroup': {
+      const from = ui.group;
+      if (!from || from === NO_GROUP) break;
+      const to = prompt(`Novo nome para o grupo «${from}».\nMuda em todos os ${state.guests.filter((g) => g.group === from).length} convidados deste grupo:`, from);
+      if (to !== null) renameGroup(from, to);
+      break;
+    }
     case 'filterGroup': {
       const key = b.dataset.group || null;
       ui.group = key === ui.group ? null : key;
