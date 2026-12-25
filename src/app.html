@@ -189,7 +189,6 @@
 
   /* sala (esquerda) */
   .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 12px; }
-  .seatsedit { width: 96px; font-family: var(--sans); font-size: 15px; font-weight: 600; }
   .rename {
     position: absolute; z-index: 7; width: 170px; text-align: center; transform: translate(-50%, -50%);
     font: 600 16px/1.2 var(--serif); padding: 7px 12px; border: 1.5px solid var(--pink); border-radius: 999px;
@@ -212,7 +211,6 @@
     }
   }
   .tablebar .tn { font: 600 17px/1 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; margin-right: 4px; }
-  .tablebar button.ts { width: auto; min-width: 52px; padding: 0 10px; border-radius: 999px; font: 600 13px/1 var(--sans); color: var(--gold-deep); font-variant-numeric: tabular-nums; background: var(--gold-soft); height: 32px; }
   .tablebar .sep { width: 1px; height: 22px; background: var(--line-strong); margin: 0 4px; flex: none; }
   .tablebar button {
     flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; cursor: pointer; color: var(--ink);
@@ -529,10 +527,6 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
         </button>
         <span class="sep"></span>
-        <button type="button" data-tb="minus" aria-label="Menos um lugar" title="Menos um lugar">−</button>
-        <button type="button" data-tb="seats" class="ts" id="tbSeats" aria-label="Definir o número de lugares" title="Definir o número de lugares"></button>
-        <button type="button" data-tb="plus" aria-label="Mais um lugar" title="Mais um lugar">+</button>
-        <span class="sep"></span>
         <button type="button" data-tb="delete" class="danger" aria-label="Apagar a mesa" title="Apagar a mesa">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
         </button>
@@ -749,7 +743,6 @@ onSnapshot(ref, (snap) => {
   if (!Array.isArray(data.guests) || !Array.isArray(data.tables)) return;
   remote = data;
   applyRemote();
-  if (CAN_EDIT && migrateSeats()) { save(); render(); }
   if (!sync.pending) setStatus('ok');
 }, (e) => setStatus('err', e.code || e.message));
 
@@ -876,24 +869,13 @@ function removeGuest(id) {
   if (!g || !confirm(`Remover ${g.name}?`)) return;
   const t = table(g.tableId);
   state.guests = state.guests.filter((x) => x.id !== id);
-  fitSeats(t);
   commit();
 }
 
-/* uma mesa começa com 9 lugares e cresce sem limite conforme se sentam pessoas; fica a vermelho fora de 9 a 11 */
+/* cada mesa mostra 9 lugares, ou um por pessoa se forem mais; fica a vermelho fora de 9 a 11 */
 const MIN_SEATS = 9, MAX_OK = 11;
+const seatCount = (t) => Math.max(MIN_SEATS, seated(t.id).length);
 const offRange = (n) => n < MIN_SEATS || n > MAX_OK;
-function fitSeats(t) {
-  if (t && !t.manual && t.seats > MIN_SEATS) t.seats = Math.min(t.seats, Math.max(MIN_SEATS, seated(t.id).length));
-}
-
-// migração única: mesas criadas antes da regra 9–12 passam a ter max(9, nº de sentados) lugares
-function migrateSeats() {
-  if (!CAN_EDIT || state.seatsRule === 2) return false;
-  state.tables.forEach((t) => { t.seats = Math.max(MIN_SEATS, seated(t.id).length); });
-  state.seatsRule = 2;
-  return true;
-}
 
 function addTable(name, shape) {
   const n = state.tables.length;
@@ -902,7 +884,6 @@ function addTable(name, shape) {
   state.tables.push({
     id,
     name: name.trim() || `Mesa ${n + 1}`,
-    seats: MIN_SEATS,
     shape,
     ...freeSlot(),
   });
@@ -951,17 +932,8 @@ function migrateGrid() {
 
 function assign(guestId, tableId) {
   const g = guest(guestId);
-  if (!g) return;
-  const from = table(g.tableId);
-  if (tableId) {
-    const t = table(tableId);
-    if (!t) return;
-    if (g.tableId !== tableId && seated(tableId).length >= t.seats) t.seats++;
-    g.tableId = tableId;
-  } else {
-    g.tableId = null;
-  }
-  fitSeats(from);
+  if (!g || (tableId && !table(tableId))) return;
+  g.tableId = tableId || null;
   commit();
 }
 
@@ -1036,7 +1008,7 @@ function computeSpread() {
 
 /* ---------- geometria da mesa ---------- */
 function layout(t, wide = false) {
-  const n = t.seats, S = 28;
+  const n = seatCount(t), S = 28;
   if (t.shape === 'rect') {
     // mesa retangular (ex.: noivos): todos os lugares no lado de cima, virados para a sala
     const w = Math.max(120, n * (wide ? 104 : 34) + 10), h = 56 + 8 + S;
@@ -1059,7 +1031,7 @@ function layout(t, wide = false) {
 function renderStats() {
   const total = state.guests.length;
   const placed = state.guests.filter((g) => g.tableId).length;
-  const seats = state.tables.reduce((s, t) => s + t.seats, 0);
+  const seats = state.tables.reduce((s, t) => s + seatCount(t), 0);
   const pct = total ? Math.round((placed / total) * 100) : 0;
   $('#stats').innerHTML = `
     <div class="sum-grid">
@@ -1162,7 +1134,7 @@ function renderRoom() {
     return `
       <div class="rt ${open ? 'sel' : ''} ${offRange(people.length) ? 'bad' : ''}" data-table="${t.id}" data-k="t:${t.id}" style="left:${t.x * spread.x + OX}px;top:${t.y * spread.y + OY}px;width:${L.w}px;height:${L.h}px">
         <div class="tbody ${t.shape === 'rect' ? 'rect' : 'round'}" data-k="b:${t.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px">
-          <b${t.name.length > 12 ? ` style="font-size:${t.name.length > 20 ? 11.5 : 13}px"` : ''}>${esc(t.name)}</b><small>${people.length}/${t.seats}</small>
+          <b${t.name.length > 12 ? ` style="font-size:${t.name.length > 20 ? 11.5 : 13}px"` : ''}>${esc(t.name)}</b><small>${people.length}/${seatCount(t)}</small>
         </div>
         ${seatsHtml}
       </div>`;
@@ -1203,13 +1175,12 @@ document.addEventListener('click', (e) => {
 $('#guestForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target, show = (m) => { $('#guestErr').textContent = m || ''; };
-  const r = resolveTable(f.table.value, null); // a mesa é opcional; valida-se antes, para não ficar um convidado a meio
+  const r = resolveTable(f.table.value); // a mesa é opcional; valida-se antes, para não ficar um convidado a meio
   if (r.error) { show(r.error); return; }
   const err = addGuest(f.name.value, f.group.value);
   show(err);
   if (err) { f.name.focus(); f.name.select(); return; }
   if (r.target) {
-    if (r.grow) r.target.seats++;
     state.guests[state.guests.length - 1].tableId = r.target.id;
   }
   f.name.value = ''; // o grupo e a mesa ficam, para juntar vários convidados seguidos
@@ -1220,10 +1191,10 @@ $('#guestForm').addEventListener('submit', (e) => {
 $('#guestForm').addEventListener('input', (e) => {
   $('#guestErr').textContent = '';
   if (e.target.name === 'group') renderSugg(e.currentTarget);
-  if (e.target.name === 'table') suggestTables(e.target, $('#addTables'), null);
+  if (e.target.name === 'table') suggestTables(e.target, $('#addTables'));
 });
 $('#guestForm').addEventListener('focusin', (e) => {
-  if (e.target.name === 'table') suggestTables(e.target, $('#addTables'), null);
+  if (e.target.name === 'table') suggestTables(e.target, $('#addTables'));
 });
 $('#guestForm').addEventListener('click', (e) => {
   const b = e.target.closest('[data-pick-table]');
@@ -1376,7 +1347,6 @@ room.addEventListener('pointerdown', (e) => {
   if (ui.renaming) document.activeElement.blur();
   if (!el && ui.selected) { bgTap = { x: e.clientX, y: e.clientY }; return; }
   if (!el || e.target.closest('.seat.filled')) return;
-  if (roomEdit() && e.target.closest('.tbody small') && ui.selected === el.dataset.table) { e.preventDefault(); startSeatsEdit(); return; }
   const t = table(el.dataset.table);
   const d = drag = { el, t, sx: e.clientX, sy: e.clientY, l: el.offsetLeft, tp: el.offsetTop, moved: false, over: null, touch: e.pointerType === 'touch', armed: false };
   if (!d.touch) { el.setPointerCapture(e.pointerId); return; }
@@ -1474,23 +1444,22 @@ function tableMatches(q) {
     .sort((a, b) => (b.n.startsWith(k) - a.n.startsWith(k)) || collator.compare(a.t.name, b.t.name)).map((x) => x.t);
 }
 /* a mesa escrita num campo → a mesa certa (nome igual, ou a única que contém o texto). Não altera nada. */
-function resolveTable(q, curId) {
+function resolveTable(q) {
   q = clean(q);
   if (!q) return { target: null };
   const near = tableMatches(q);
   const target = state.tables.find((t) => norm(t.name) === norm(q)) || (near.length === 1 ? near[0] : null);
   if (!target) return { error: near.length ? 'Escolha uma das mesas sugeridas.' : `Não existe nenhuma mesa “${q}”.` };
-  const full = target.id !== curId && seated(target.id).length >= target.seats;
-  return { target, grow: full }; // grow: a mesa ganha mais um lugar
+  return { target };
 }
-function suggestTables(input, box, curId) {
+function suggestTables(input, box) {
   const q = input.value, k = norm(q);
   const list = tableMatches(q).filter((t) => norm(t.name) !== k).slice(0, 8);
   box.innerHTML = list.map((t) => {
-    return `<button type="button" class="gchip" data-pick-table="${t.id}" style="--bd:var(--gold);--bg-c:var(--gold-soft)">${esc(t.name)} · ${seated(t.id).length}/${t.seats}</button>`;
+    return `<button type="button" class="gchip" data-pick-table="${t.id}" style="--bd:var(--gold);--bg-c:var(--gold-soft)">${esc(t.name)} · ${seated(t.id).length}/${seatCount(t)}</button>`;
   }).join('');
 }
-const renderTableSugg = () => suggestTables(gForm.table, $('#gdTables'), editing?.tableId);
+const renderTableSugg = () => suggestTables(gForm.table, $('#gdTables'));
 function openGuestEdit(id) {
   const g = guest(id);
   if (!g || ui.renaming) return;
@@ -1537,16 +1506,14 @@ gForm.addEventListener('submit', (e) => {
   const name = clean(gForm.name.value);
   if (!name) return fail('Indique um nome.');
   if (norm(name) !== norm(g.name) && nameTaken(name)) return fail(`“${name}” já está na lista.`);
-  const r = resolveTable(gForm.table.value, g.tableId);
+  const r = resolveTable(gForm.table.value);
   if (r.error) return fail(r.error);
   const target = r.target;
-  if (r.grow) target.seats++;
-  const from = table(g.tableId), group = canonGroup(gForm.group.value);
+  const group = canonGroup(gForm.group.value);
   g.name = name;
   g.group = group;
   ensureGroupColor(group);
   g.tableId = target ? target.id : null;
-  fitSeats(from);
   closeGuestEdit();
   commit();
 });
@@ -1611,65 +1578,6 @@ document.addEventListener('keydown', (e) => {
   removeTable(ui.selected);
 });
 
-/* definir o número exato de lugares (vazio = volta ao automático: 9 ou mais conforme se sentam pessoas) */
-function startSeatsEdit() {
-  const tb = $('#room .rt.sel .tbody');
-  const t = table(ui.selected);
-  if (!tb || !t) return;
-  const { min, max } = seatLimits(t);
-  const input = document.createElement('input');
-  input.className = 'rename seatsedit';
-  input.type = 'number';
-  input.inputMode = 'numeric';
-  input.min = min; input.max = max;
-  input.value = t.seats;
-  input.placeholder = 'auto';
-  input.setAttribute('aria-label', 'Número de lugares');
-  input.style.left = tb.offsetLeft + tb.offsetWidth / 2 + 'px';
-  input.style.top = tb.offsetTop + tb.offsetHeight / 2 + 'px';
-  let done = false;
-  const finish = (ok) => {
-    if (done) return;
-    done = true;
-    ui.renaming = false;
-    if (!ok) { renderRoom(); return; }
-    const n = input.valueAsNumber;
-    if (Number.isNaN(n)) { // vazio: automático
-      delete t.manual;
-      t.seats = Math.max(MIN_SEATS, seated(t.id).length);
-    } else {
-      t.seats = Math.min(max, Math.max(min, Math.round(n)));
-      t.manual = true;
-    }
-    commit();
-  };
-  input.addEventListener('keydown', (e) => {
-    e.stopPropagation();
-    if (e.key === 'Enter') finish(true);
-    else if (e.key === 'Escape') finish(false);
-  });
-  input.addEventListener('blur', () => finish(true));
-  ui.renaming = true;
-  tb.closest('.rt').append(input);
-  input.focus();
-  input.select();
-}
-// Enter com uma mesa selecionada: definir o número de lugares
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || !roomEdit() || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest?.('input, textarea, select, button, [contenteditable]')) return;
-  e.preventDefault();
-  startSeatsEdit();
-});
-
-/* setas com uma mesa selecionada: mais / menos lugares */
-// mexer nos lugares à mão fixa o número (sem crescer/encolher sozinha): de 1 (ou nº de sentados) a 40
-const seatLimits = (t) => ({ min: Math.max(1, seated(t.id).length), max: 40 });
-function changeSeats(t, delta) {
-  const { min, max } = seatLimits(t);
-  const seats = Math.min(max, Math.max(min, t.seats + delta));
-  if (seats !== t.seats) { t.seats = seats; t.manual = true; commit(); }
-}
 // barra da mesa selecionada (ecrãs tácteis)
 $('#tableBar').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tb]');
@@ -1677,9 +1585,6 @@ $('#tableBar').addEventListener('click', (e) => {
   if (!b || !t) return;
   switch (b.dataset.tb) {
     case 'rename': if (!ui.renaming) startRename(t.name, true); break;
-    case 'seats': if (!ui.renaming) startSeatsEdit(); break;
-    case 'minus': changeSeats(t, -1); break;
-    case 'plus': changeSeats(t, 1); break;
     case 'delete': removeTable(t.id, true); break;
   }
 });
@@ -1688,20 +1593,8 @@ function renderTableBar() {
   const t = table(ui.selected), bar = $('#tableBar');
   bar.hidden = !t;
   if (!t) return;
-  const { min, max } = seatLimits(t);
   $('#tbName').textContent = t.name;
-  $('#tbSeats').textContent = `${seated(t.id).length}/${t.seats}`;
-  bar.querySelector('[data-tb=minus]').disabled = t.seats <= min;
-  bar.querySelector('[data-tb=plus]').disabled = t.seats >= max;
 }
-document.addEventListener('keydown', (e) => {
-  if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !roomEdit() || !ui.selected || ui.renaming || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  const t = table(ui.selected);
-  if (!t) return;
-  e.preventDefault();
-  changeSeats(t, e.key === 'ArrowUp' ? 1 : -1);
-});
 
 /* arrastar convidados com o dedo (o drag-and-drop do HTML não funciona em ecrãs tácteis):
    na lista, segurar um instante e arrastar; nos lugares da mesa, arrastar logo */
