@@ -419,7 +419,7 @@
   dialog#guestDlg::backdrop { background: rgba(47, 37, 40, .45); backdrop-filter: blur(2px); }
   #guestEditForm { display: grid; gap: 14px; padding: 20px 20px 18px; }
   #guestEditForm h4 { margin: 0; font: 600 22px/1.1 var(--serif); outline: none; }
-  #guestEditForm input { width: 100%; }
+  #guestEditForm input, #guestEditForm select { width: 100%; }
   #guestEditForm .sugg { margin-top: 2px; }
   #guestEditForm .sugg.tbl:not(:empty)::before { content: 'Mesas:'; }
   #guestEditForm .err { margin: 0; min-height: 0; }
@@ -586,6 +586,13 @@
           <datalist id="groups"></datalist>
         </label>
         <div class="sugg" data-sugg></div>
+        <label>Conta como
+          <select name="weight">
+            <option value="1">Adulto</option>
+            <option value="0.5">Criança (conta 50%)</option>
+            <option value="0">Bebé (não conta)</option>
+          </select>
+        </label>
         <label><span>Mesa <em>(opcional)</em></span>
           <input name="table" maxlength="60" placeholder="Sem mesa" autocomplete="off">
         </label>
@@ -616,6 +623,13 @@
     <label>De quem é
       <input name="group" maxlength="60" autocomplete="off" placeholder="Ex.: Noiva, Noivo, Família…">
       <div class="sugg" data-sugg></div>
+    </label>
+    <label>Conta como
+      <select name="weight">
+          <option value="1">Adulto</option>
+          <option value="0.5">Criança (conta 50%)</option>
+          <option value="0">Bebé (não conta)</option>
+        </select>
     </label>
     <label>Mesa
       <input name="table" maxlength="60" autocomplete="off" placeholder="Sem mesa">
@@ -844,6 +858,10 @@ function canonGroup(group) {
 }
 
 // devolve uma mensagem de erro, ou null se adicionou
+/* peso no total real: criança 0.5, bebé 0; sem campo é adulto. Na mesa ocupam todos um lugar. */
+const weight = (g) => g.weight ?? 1;
+function setWeight(g, v) { if (Number(v) === 1) delete g.weight; else g.weight = Number(v); }
+
 function addGuest(name, group) {
   name = clean(name);
   if (!name) return 'Indique um nome.';
@@ -1036,7 +1054,7 @@ function renderStats() {
   const pct = total ? Math.round((placed / total) * 100) : 0;
   $('#stats').innerHTML = `
     <div class="sum-grid">
-      <div><span class="lbl">Convidados</span><b>${total}</b></div>
+      <div><span class="lbl">Pessoas</span><b>${total}</b><small>total real: ${state.guests.reduce((s, g) => s + weight(g), 0).toLocaleString('pt-PT')}</small></div>
       <div class="seated"><span class="lbl">Sentados</span><b>${placed}</b><small class="${total - placed ? 'warn' : ''}">${total - placed} sem mesa</small></div>
       <div><span class="lbl">Mesas</span><b>${state.tables.length}</b><small>${seats} lugares</small></div>
     </div>
@@ -1071,7 +1089,8 @@ function renderGuests() {
   $('#guestList').innerHTML = list.length
     ? list.map((g) => {
         const t = table(g.tableId);
-        const sub = [g.group ? esc(g.group) : '', t ? `<b>${esc(t.name)}</b>` : ''].filter(Boolean).join(' · ');
+        const kind = weight(g) === 0 ? 'Bebé' : weight(g) < 1 ? 'Criança' : '';
+        const sub = [g.group ? esc(g.group) : '', kind, t ? `<b>${esc(t.name)}</b>` : ''].filter(Boolean).join(' · ');
         return `
       <li ${EDIT ? `draggable="true" data-guest-drag="${g.id}"` : ''} class="${t ? 'placed' : ''}" style="${colorStyle(g)}">
         <span class="dot"></span>
@@ -1184,6 +1203,8 @@ $('#guestForm').addEventListener('submit', (e) => {
   if (r.target) {
     state.guests[state.guests.length - 1].tableId = r.target.id;
   }
+  setWeight(state.guests[state.guests.length - 1], f.weight.value);
+  f.weight.value = '1';
   f.name.value = ''; // o grupo e a mesa ficam, para juntar vários convidados seguidos
   $('#addTables').innerHTML = '';
   f.name.focus();
@@ -1468,6 +1489,7 @@ function openGuestEdit(id) {
   ui.renaming = true; // enquanto a janela está aberta, alterações vindas de outros dispositivos não mexem na lista
   gForm.name.value = g.name;
   gForm.group.value = g.group || '';
+  gForm.weight.value = String(weight(g));
   gForm.table.value = table(g.tableId)?.name || '';
   $('#gdErr').textContent = '';
   renderSugg(gForm);
@@ -1513,6 +1535,7 @@ gForm.addEventListener('submit', (e) => {
   const group = canonGroup(gForm.group.value);
   g.name = name;
   g.group = group;
+  setWeight(g, gForm.weight.value);
   ensureGroupColor(group);
   g.tableId = target ? target.id : null;
   closeGuestEdit();
