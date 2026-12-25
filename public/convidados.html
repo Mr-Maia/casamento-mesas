@@ -872,10 +872,11 @@ function removeGuest(id) {
   commit();
 }
 
-/* cada mesa mostra 9 lugares, ou um por pessoa se forem mais; fica a vermelho fora de 9 a 11 */
+/* cada mesa mostra 9 lugares (a retangular, dos noivos, 2), ou um por pessoa se forem mais;
+   fica a vermelho fora de 9 a 11 (a dos noivos só com mais de 11) */
 const MIN_SEATS = 9, MAX_OK = 11;
-const seatCount = (t) => Math.max(MIN_SEATS, seated(t.id).length);
-const offRange = (n) => n < MIN_SEATS || n > MAX_OK;
+const seatCount = (t) => Math.max(t.shape === 'rect' ? 2 : MIN_SEATS, seated(t.id).length);
+const offRange = (t, n) => (t.shape !== 'rect' && n < MIN_SEATS) || n > MAX_OK;
 
 function addTable(name, shape) {
   const n = state.tables.length;
@@ -1132,7 +1133,7 @@ function renderRoom() {
     }).join('') + (names ? L.seats.map((s, i) => (people[i] ? seatLabel(s, people[i], `l:${t.id}:${i}`) : '')).join('') : '');
     const b = L.body;
     return `
-      <div class="rt ${open ? 'sel' : ''} ${offRange(people.length) ? 'bad' : ''}" data-table="${t.id}" data-k="t:${t.id}" style="left:${t.x * spread.x + OX}px;top:${t.y * spread.y + OY}px;width:${L.w}px;height:${L.h}px">
+      <div class="rt ${open ? 'sel' : ''} ${offRange(t, people.length) ? 'bad' : ''}" data-table="${t.id}" data-k="t:${t.id}" style="left:${t.x * spread.x + OX}px;top:${t.y * spread.y + OY}px;width:${L.w}px;height:${L.h}px">
         <div class="tbody ${t.shape === 'rect' ? 'rect' : 'round'}" data-k="b:${t.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px">
           <b${t.name.length > 12 ? ` style="font-size:${t.name.length > 20 ? 11.5 : 13}px"` : ''}>${esc(t.name)}</b><small>${people.length}/${seatCount(t)}</small>
         </div>
