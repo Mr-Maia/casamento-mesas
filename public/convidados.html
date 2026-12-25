@@ -134,6 +134,7 @@
   }
   form.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
   form.row label { flex: 1 1 90px; min-width: 0; }
+  #stats .real { cursor: pointer; }
   .kinds { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; flex: 1 1 100%; }
   .kinds legend { margin-bottom: 5px; padding: 0; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   form.row .kinds label, .kinds label { flex: 1 1 0; position: relative; cursor: pointer; }
@@ -962,6 +963,12 @@ function assign(guestId, tableId) {
 
 function commit() { save(); render(); }
 
+/* o title não aparece ao toque: tocar no total real mostra ou esconde as crianças e os bebés */
+let showKids = false;
+function toggleKids(e) { if (e.target.closest('.real')) { showKids = !showKids; render(); } }
+$('#stats').addEventListener('click', toggleKids);
+$('#stats').addEventListener('keydown', (e) => { if (e.key === 'Enter') toggleKids(e); });
+
 /* margem à esquerda/topo da sala, para os nomes de uma mesa junto ao limite não ficarem cortados */
 const OX = 130, OY = 72;
 
@@ -1056,9 +1063,10 @@ function renderStats() {
   const placed = state.guests.filter((g) => g.tableId).length;
   const seats = state.tables.reduce((s, t) => s + seatCount(t), 0);
   const pct = total ? Math.round((placed / total) * 100) : 0;
+  const kids = [[0.5, 'criança', 'crianças'], [0, 'bebé', 'bebés']].map(([w, one, many]) => { const n = state.guests.filter((g) => weight(g) === w).length; return `${n} ${n === 1 ? one : many}`; }).join(' · ');
   $('#stats').innerHTML = `
     <div class="sum-grid">
-      <div><span class="lbl">Pessoas</span><b>${total}</b><small title="${[[0.5, 'criança', 'crianças'], [0, 'bebé', 'bebés']].map(([w, one, many]) => { const n = state.guests.filter((g) => weight(g) === w).length; return `${n} ${n === 1 ? one : many}`; }).join(' · ')}">total real: ${state.guests.reduce((s, g) => s + weight(g), 0).toLocaleString('pt-PT')}</small></div>
+      <div><span class="lbl">Pessoas</span><b>${total}</b><small class="real" tabindex="0" role="button" title="${kids}">total real: ${state.guests.reduce((s, g) => s + weight(g), 0).toLocaleString('pt-PT')}${showKids ? `<br>${kids}` : ''}</small></div>
       <div class="seated"><span class="lbl">Sentados</span><b>${placed}</b><small class="${total - placed ? 'warn' : ''}">${total - placed} sem mesa</small></div>
       <div><span class="lbl">Mesas</span><b>${state.tables.length}</b><small>${seats} lugares</small></div>
     </div>
