@@ -335,6 +335,8 @@
   }
   .rt.sel .tbody { box-shadow: 0 0 0 5px #fff, 0 0 0 8px var(--pink), 0 16px 34px -10px rgba(217, 114, 154, .55); }
   .rt.over .tbody { outline: 2px dashed var(--pink); outline-offset: 10px; background: radial-gradient(circle, #fff, var(--pink-soft)); }
+  .rt.bad .tbody { border-color: var(--danger); background: radial-gradient(circle at 50% 35%, #fff 0%, #fde7e7 55%, #f8c9cd 100%); }
+  .rt.bad .tbody small { color: var(--danger); }
   .tbody.round { border-radius: 50%; }
   .tbody.rect { border-radius: 14px; }
   .tbody b { font: 600 15px/1.05 var(--serif); color: var(--ink); overflow-wrap: anywhere; max-width: 100%; text-wrap: balance; }
@@ -878,8 +880,9 @@ function removeGuest(id) {
   commit();
 }
 
-/* uma mesa começa com 9 lugares e cresce até 12 conforme se sentam pessoas */
-const MIN_SEATS = 9, MAX_SEATS = 12;
+/* uma mesa começa com 9 lugares e cresce sem limite conforme se sentam pessoas; fica a vermelho fora de 9 a 11 */
+const MIN_SEATS = 9, MAX_OK = 11;
+const offRange = (n) => n < MIN_SEATS || n > MAX_OK;
 function fitSeats(t) {
   if (t && !t.manual && t.seats > MIN_SEATS) t.seats = Math.min(t.seats, Math.max(MIN_SEATS, seated(t.id).length));
 }
@@ -953,14 +956,7 @@ function assign(guestId, tableId) {
   if (tableId) {
     const t = table(tableId);
     if (!t) return;
-    if (g.tableId !== tableId && seated(tableId).length >= t.seats) {
-      if (t.manual || t.seats >= MAX_SEATS) {
-        alert(`${t.name} está cheia (${t.seats} lugares).`);
-        render();
-        return;
-      }
-      t.seats++;
-    }
+    if (g.tableId !== tableId && seated(tableId).length >= t.seats) t.seats++;
     g.tableId = tableId;
   } else {
     g.tableId = null;
@@ -1164,7 +1160,7 @@ function renderRoom() {
     }).join('') + (names ? L.seats.map((s, i) => (people[i] ? seatLabel(s, people[i], `l:${t.id}:${i}`) : '')).join('') : '');
     const b = L.body;
     return `
-      <div class="rt ${open ? 'sel' : ''}" data-table="${t.id}" data-k="t:${t.id}" style="left:${t.x * spread.x + OX}px;top:${t.y * spread.y + OY}px;width:${L.w}px;height:${L.h}px">
+      <div class="rt ${open ? 'sel' : ''} ${offRange(people.length) ? 'bad' : ''}" data-table="${t.id}" data-k="t:${t.id}" style="left:${t.x * spread.x + OX}px;top:${t.y * spread.y + OY}px;width:${L.w}px;height:${L.h}px">
         <div class="tbody ${t.shape === 'rect' ? 'rect' : 'round'}" data-k="b:${t.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px">
           <b${t.name.length > 12 ? ` style="font-size:${t.name.length > 20 ? 11.5 : 13}px"` : ''}>${esc(t.name)}</b><small>${people.length}/${t.seats}</small>
         </div>
@@ -1485,15 +1481,13 @@ function resolveTable(q, curId) {
   const target = state.tables.find((t) => norm(t.name) === norm(q)) || (near.length === 1 ? near[0] : null);
   if (!target) return { error: near.length ? 'Escolha uma das mesas sugeridas.' : `Não existe nenhuma mesa “${q}”.` };
   const full = target.id !== curId && seated(target.id).length >= target.seats;
-  if (full && (target.manual || target.seats >= MAX_SEATS)) return { error: `${target.name} está cheia (${target.seats} lugares).` };
-  return { target, grow: full }; // grow: a mesa ganha mais um lugar (até ao máximo)
+  return { target, grow: full }; // grow: a mesa ganha mais um lugar
 }
 function suggestTables(input, box, curId) {
   const q = input.value, k = norm(q);
   const list = tableMatches(q).filter((t) => norm(t.name) !== k).slice(0, 8);
   box.innerHTML = list.map((t) => {
-    const full = seated(t.id).length >= t.seats && t.id !== curId;
-    return `<button type="button" class="gchip" data-pick-table="${t.id}" style="--bd:var(--gold);--bg-c:var(--gold-soft)${full ? ';opacity:.55' : ''}">${esc(t.name)} · ${seated(t.id).length}/${t.seats}</button>`;
+    return `<button type="button" class="gchip" data-pick-table="${t.id}" style="--bd:var(--gold);--bg-c:var(--gold-soft)">${esc(t.name)} · ${seated(t.id).length}/${t.seats}</button>`;
   }).join('');
 }
 const renderTableSugg = () => suggestTables(gForm.table, $('#gdTables'), editing?.tableId);
@@ -1617,7 +1611,7 @@ document.addEventListener('keydown', (e) => {
   removeTable(ui.selected);
 });
 
-/* definir o número exato de lugares (vazio = volta ao automático: 9 a 12 conforme se sentam pessoas) */
+/* definir o número exato de lugares (vazio = volta ao automático: 9 ou mais conforme se sentam pessoas) */
 function startSeatsEdit() {
   const tb = $('#room .rt.sel .tbody');
   const t = table(ui.selected);
