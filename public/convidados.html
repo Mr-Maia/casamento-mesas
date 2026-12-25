@@ -1058,7 +1058,7 @@ function renderStats() {
   const pct = total ? Math.round((placed / total) * 100) : 0;
   $('#stats').innerHTML = `
     <div class="sum-grid">
-      <div><span class="lbl">Pessoas</span><b>${total}</b><small>total real: ${state.guests.reduce((s, g) => s + weight(g), 0).toLocaleString('pt-PT')}</small></div>
+      <div><span class="lbl">Pessoas</span><b>${total}</b><small title="${[[0.5, 'criança', 'crianças'], [0, 'bebé', 'bebés']].map(([w, one, many]) => { const n = state.guests.filter((g) => weight(g) === w).length; return `${n} ${n === 1 ? one : many}`; }).join(' · ')}">total real: ${state.guests.reduce((s, g) => s + weight(g), 0).toLocaleString('pt-PT')}</small></div>
       <div class="seated"><span class="lbl">Sentados</span><b>${placed}</b><small class="${total - placed ? 'warn' : ''}">${total - placed} sem mesa</small></div>
       <div><span class="lbl">Mesas</span><b>${state.tables.length}</b><small>${seats} lugares</small></div>
     </div>
