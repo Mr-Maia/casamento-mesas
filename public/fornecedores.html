@@ -397,7 +397,7 @@ async function shareView(btn) {
 import { initializeFirestore, persistentLocalCache, doc, onSnapshot, getDocFromServer, setDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { app, currentUser, isEditor } from '/auth.js';
 
-/* Só se entra com sessão iniciada (conta Google ou convidado). Sem sessão, ou fora da app, volta à porta de entrada.
+/* As páginas exigem sessão (a app trata disso: conta Google ou convidado). Sem sessão, ou fora da app, volta à app.
    Só edita quem tem conta Google autorizada; os convidados (e o endereço /ver) veem tudo mas não alteram nada. */
 const user = await currentUser();
 if (!user || self === top) { (self === top ? location : top.location).replace('/'); await new Promise(() => {}); }
@@ -408,11 +408,11 @@ if (CAN_EDIT) { const b = document.getElementById('share'); b.hidden = false; b.
 {
   const b = document.getElementById('account');
   b.hidden = false;
-  if (user.isAnonymous) { // convidado: o botão leva à porta de entrada para iniciar sessão com a conta Google
+  if (user.isAnonymous) { // convidado: o botão inicia sessão com a conta Google
     b.classList.add('guest');
     b.querySelector('.tx').textContent = 'Entrar';
     b.title = 'Entrar com uma conta Google (para poder editar)';
-    b.onclick = () => top.postMessage({ casamento: 'signin' }, location.origin);
+    b.onclick = () => parent.casamentoSignIn();
   } else {
     b.title = `Terminar sessão (${user.email})`;
     b.onclick = () => { if (confirm(`Terminar a sessão de ${user.email}?`)) top.postMessage({ casamento: 'signout' }, location.origin); };

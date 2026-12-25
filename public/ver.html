@@ -43,38 +43,6 @@
   [hidden] { display: none !important; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* porta de entrada: conta Google ou convidado */
-  #gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: var(--bg); overflow: auto; }
-  #gate[hidden] { display: none; }
-  .gatecard {
-    width: min(380px, 100%); text-align: center; background: var(--card); border: 1px solid var(--line);
-    border-radius: 22px; padding: 30px 24px 24px; box-shadow: 0 2px 4px rgba(74, 52, 40, .06), 0 18px 40px -12px rgba(74, 52, 40, .22);
-    position: relative; overflow: hidden;
-  }
-  .gatecard::before {
-    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
-    background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--gold) 50%, #d9729a 80%, transparent);
-  }
-  .gatecard .mono {
-    width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; color: var(--gold-deep);
-    background: radial-gradient(circle at 35% 30%, #fff, var(--gold-soft)); border: 1px solid var(--gold); box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(195, 160, 74, .35);
-  }
-  .gatecard h1 { margin: 0; font: 600 30px/1.1 var(--serif); }
-  .gatecard h1 em { font-style: italic; color: var(--accent); font-weight: 500; }
-  .gatecard p { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
-  .gbtn {
-    width: 100%; margin-top: 12px; min-height: 48px; padding: 0 16px; border-radius: 999px; cursor: pointer;
-    font: 600 15px var(--sans); display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    color: var(--accent-deep); background: var(--card); border: 1px solid var(--line-strong);
-  }
-  .gbtn:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .gbtn.primary { color: #fff; background: linear-gradient(180deg, #34928b, var(--accent)); border-color: var(--accent-deep); box-shadow: 0 6px 14px -6px rgba(42, 127, 121, .6); }
-  .gbtn.primary:hover { filter: brightness(1.06); }
-  .gbtn[disabled] { opacity: .6; cursor: progress; }
-  .gcut { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; color: var(--muted); font-size: 12px; }
-  .gcut::before, .gcut::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-  #gErr { color: #b8325a; min-height: 0; }
-  #gErr:empty { display: none; }
   .stage { flex: 1; min-height: 0; position: relative; }
   .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
 
@@ -146,28 +114,10 @@
 </aside>
 <main class="stage" id="stage"></main>
 
-<div id="gate" hidden>
-  <div class="gatecard">
-    <span class="mono" aria-hidden="true">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M10.5 4.5 12 3l1.5 1.5L12 6.5z"/></svg>
-    </span>
-    <h1>O nosso <em>Casamento</em></h1>
-    <p>Entre para continuar</p>
-    <button type="button" class="gbtn primary" id="gGoogle">
-      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6-6C34.5 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.2-2.7-.5-4z"/></svg>
-      Entrar com Google
-    </button>
-    <div class="gcut">ou</div>
-    <button type="button" class="gbtn" id="gGuest">Entrar como convidado</button>
-    <p>Como convidado vê tudo, mas só pode consultar.</p>
-    <p id="gErr" role="alert"></p>
-  </div>
-</div>
-
 <script type="module">
 import { auth, currentUser, isEditor, signInGoogle, signInGuest, logOut, authMessage } from '/auth.js';
 
-const GUEST = true; // /ver: entra sozinho como convidado, sem porta de entrada
+const GUEST = true; // /ver: nunca edita
 
 // Para juntar uma página à app: acrescentar aqui. As páginas decidem sozinhas se editam (conforme a sessão).
 const TABS = [
@@ -186,39 +136,41 @@ const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 /* ---------- sessão ---------- */
 async function signOutAndReload() {
   try { await logOut(); } catch {}
-  location.href = '/'; // a porta de entrada (também a partir de /ver)
+  location.href = '/'; // volta como convidado (também a partir de /ver)
 }
 // as páginas pedem para sair / atualizar
 addEventListener('message', (e) => {
   if (e.origin !== location.origin) return;
-  if (e.data?.casamento === 'signout' || e.data?.casamento === 'signin') signOutAndReload();
+  if (e.data?.casamento === 'signout') signOutAndReload();
   if (e.data?.casamento === 'refresh') {
     try { sessionStorage.setItem('casamento-aba', current); } catch {}
     location.reload();
   }
 });
 
-function gate() {
-  return new Promise((resolve) => {
-    $('gate').hidden = false;
-    const err = (m) => { $('gErr').textContent = m || ''; };
-    const busy = (on) => { $('gGoogle').disabled = $('gGuest').disabled = on; };
-    const run = (fn) => async () => {
-      err(''); busy(true);
-      try { resolve((await fn()).user); } catch (e) { err(authMessage(e)); busy(false); }
-    };
-    $('gGoogle').onclick = run(signInGoogle);
-    $('gGuest').onclick = run(signInGuest);
-  });
-}
+/* Entrar com Google (botão «Entrar»). As páginas chamam isto diretamente no clique, para o browser deixar abrir a janela. */
+window.casamentoSignIn = async () => {
+  try {
+    await signInGoogle();
+    try { sessionStorage.setItem('casamento-aba', current); } catch {}
+    location.reload();
+  } catch (e) {
+    const m = authMessage(e);
+    if (m) alert(m);
+  }
+};
 
 let user = await currentUser();
 // Um editor com sessão iniciada nunca fica preso à vista de leitura: /ver leva-o para a app em modo de edição.
 // (/ver?preview mantém a vista de leitura, para ele ver o que os convidados veem.)
 if (GUEST && isEditor(user) && !location.search.includes('preview')) { location.replace('/'); await new Promise(() => {}); }
-if (!user && GUEST) { try { user = (await signInGuest()).user; } catch (e) { /* a porta mostra o erro */ } }
-if (!user) user = await gate();
-$('gate').hidden = true;
+// sem sessão entra-se sozinho como convidado (as regras do Firestore exigem sessão para ler)
+if (!user) {
+  try { user = (await signInGuest()).user; } catch (e) {
+    $('stage').innerHTML = `<p style="padding:40px 20px;text-align:center">${esc(authMessage(e))}</p>`;
+    throw e;
+  }
+}
 
 /* ---------- a app ---------- */
 const EDIT = isEditor(user) && !GUEST; // só quem tem conta Google autorizada edita; as páginas confirmam o mesmo
@@ -236,7 +188,7 @@ $('mode').innerHTML = EDIT
   out.type = 'button'; out.className = 'out';
   out.textContent = user.isAnonymous ? 'Entrar com Google' : 'Sair';
   if (user.isAnonymous) out.classList.add('in');
-  out.onclick = signOutAndReload;
+  out.onclick = user.isAnonymous ? window.casamentoSignIn : signOutAndReload;
   $('mode').append(out);
 }
 

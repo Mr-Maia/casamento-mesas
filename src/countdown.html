@@ -183,7 +183,7 @@ async function shareView(btn) {
 <script type="module">
 import { currentUser, isEditor } from '/auth.js';
 
-/* Só se entra com sessão iniciada (conta Google ou convidado). Sem sessão, ou fora da app, volta à porta de entrada. */
+/* As páginas exigem sessão (a app trata disso: conta Google ou convidado). Sem sessão, ou fora da app, volta à app. */
 const user = await currentUser();
 if (!user || self === top) { (self === top ? location : top.location).replace('/'); await new Promise(() => {}); }
 const viewOnly = (() => { try { return top.location.pathname === '/ver'; } catch { return false; } })();
@@ -192,11 +192,11 @@ if (canEdit) { const b = document.getElementById('share'); b.hidden = false; b.o
 {
   const b = document.getElementById('account');
   b.hidden = false;
-  if (user.isAnonymous) { // convidado: leva à porta de entrada para iniciar sessão com a conta Google
+  if (user.isAnonymous) { // convidado: inicia sessão com a conta Google
     b.classList.add('guest');
     b.querySelector('.tx').textContent = 'Entrar';
     b.title = 'Entrar com uma conta Google (para poder editar)';
-    b.onclick = () => top.postMessage({ casamento: 'signin' }, location.origin);
+    b.onclick = () => parent.casamentoSignIn();
   } else {
     b.title = `Terminar sessão (${user.email})`;
     b.onclick = () => { if (confirm(`Terminar a sessão de ${user.email}?`)) top.postMessage({ casamento: 'signout' }, location.origin); };

@@ -1,4 +1,4 @@
-// Autenticação partilhada pela app (porta de entrada) e pelas páginas: Firebase Auth, com conta Google ou como convidado.
+// Autenticação partilhada pela app e pelas páginas: Firebase Auth, com conta Google ou como convidado.
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInAnonymously, signOut,

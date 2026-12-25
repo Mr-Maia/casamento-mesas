@@ -7,7 +7,7 @@ fs.copyFileSync('src/app.html', 'public/convidados.html');
 fs.copyFileSync('src/fornecedores.html', 'public/fornecedores.html');
 fs.copyFileSync('src/countdown.html', 'public/countdown.html');
 
-// A app: / tem a porta de entrada (conta Google ou convidado); /ver entra sozinho como convidado (é o link que se partilha).
+// A app: sem sessão entra-se como convidado; /ver nunca edita (é o link que se partilha).
 // Quem edita ou não decide-se pela sessão (public/auth.js + firestore.rules), não pelo endereço.
 const shell = fs.readFileSync('src/shell.html', 'utf8');
 for (const t of ['/*__GUEST__*/false', '/*__MANIFEST__*/']) if (!shell.includes(t)) throw new Error(`src/shell.html perdeu o marcador ${t}`);
